@@ -1,4 +1,4 @@
-package com.com.footballmanager.config;
+package com.footballmanager.config;
 
 
 
@@ -12,7 +12,7 @@ import com.google.firebase.FirebaseOptions;
 import com.google.firebase.cloud.FirestoreClient;
 
 
-public class Firebaseconfig {
+public class FirebaseConfig {
     static{
         getFirebaseConfig();
     }
