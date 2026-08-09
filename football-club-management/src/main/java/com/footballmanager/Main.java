@@ -1,4 +1,4 @@
-package com.com.footballmanager;
+package com.footballmanager;
 
 public class Main {
     public static void main(String[] args) {
