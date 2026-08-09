@@ -13,7 +13,6 @@ public class ClubAdminDashboard {
     Scene getDashboardScene(Runnable callBackAction) {
 
         Label title = new Label("Club Admin");
-
         title.setStyle(
                 "-fx-font-size:28px;-fx-font-weight:bold;"
         );
@@ -75,11 +74,9 @@ public class ClubAdminDashboard {
                 "-fx-background-color:#DC2626;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
         );
 
-
         logoutButton.setOnAction(e -> {
             callBackAction.run();
         });
-
 
         VBox vb = new VBox(
                 18,
