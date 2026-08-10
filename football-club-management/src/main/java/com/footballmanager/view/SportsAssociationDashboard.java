@@ -112,8 +112,8 @@ public class SportsAssociationDashboard {
 
         Scene dashboardScene = new Scene(
                 vb,
-                850,
-                650
+                Login.loginStage.getWidth(),
+                Login.loginStage.getHeight()
         );
 
         scene = dashboardScene;

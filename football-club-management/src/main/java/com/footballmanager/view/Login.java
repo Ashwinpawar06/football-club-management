@@ -22,7 +22,7 @@ public class Login extends Application {
     public void start(Stage stage) throws Exception {
 
         loginStage = stage;
-
+        loginStage.setMaximized(true);
 
         // Role Dropdown
         MenuItem sp = new MenuItem("Sports Association Admin");
@@ -193,6 +193,7 @@ public class Login extends Application {
 
             }
 
+
         });
 
 
@@ -289,8 +290,8 @@ public class Login extends Application {
         // Login Scene
         Scene scene = new Scene(
                 vb,
-                850,
-                700
+                loginStage.getWidth(),
+                loginStage.getHeight()
         );
 
         loginScene = scene;
