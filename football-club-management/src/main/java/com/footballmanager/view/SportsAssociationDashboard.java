@@ -4,31 +4,50 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 public class SportsAssociationDashboard {
 
     private Scene scene;
 
-    Scene getDashboardScene(Runnable callBackAction) {
 
-        Label title = new Label("Sports Association Admin");
+    public Scene getDashboardScene(
+            Runnable callBackLogin,
+            Runnable callBackClubs,
+            Runnable callBackTournaments
+    ) {
+
+
+        // Page Title
+        Label title = new Label(
+                "Sports Association Admin"
+        );
 
         title.setStyle(
-                "-fx-font-size:28px;-fx-font-weight:bold;"
+                "-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:white;"
         );
 
 
-        Label subtitle = new Label("Management Dashboard");
+        // Dashboard Button
+        Button dashboardButton =
+                new Button("Dashboard");
 
-        subtitle.setStyle(
-                "-fx-font-size:18px;-fx-text-fill:gray;"
+        dashboardButton.setPrefWidth(220);
+
+        dashboardButton.setPrefHeight(45);
+
+        dashboardButton.setStyle(
+                "-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
         );
 
 
-        Button clubsButton = new Button("Manage Clubs");
+        // Clubs Button
+        Button clubsButton =
+                new Button("Clubs");
 
-        clubsButton.setPrefWidth(300);
+        clubsButton.setPrefWidth(220);
+
         clubsButton.setPrefHeight(45);
 
         clubsButton.setStyle(
@@ -36,49 +55,25 @@ public class SportsAssociationDashboard {
         );
 
 
-        Button playersButton = new Button("Manage Players");
+        // Tournaments Button
+        Button tournamentsButton =
+                new Button("Tournaments");
 
-        playersButton.setPrefWidth(300);
-        playersButton.setPrefHeight(45);
+        tournamentsButton.setPrefWidth(220);
 
-        playersButton.setStyle(
+        tournamentsButton.setPrefHeight(45);
+
+        tournamentsButton.setStyle(
                 "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
         );
 
 
-        Button coachesButton = new Button("Manage Coaches");
+        // Logout Button
+        Button logoutButton =
+                new Button("Logout");
 
-        coachesButton.setPrefWidth(300);
-        coachesButton.setPrefHeight(45);
+        logoutButton.setPrefWidth(220);
 
-        coachesButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-
-        Button competitionsButton = new Button("Manage Competitions");
-
-        competitionsButton.setPrefWidth(300);
-        competitionsButton.setPrefHeight(45);
-
-        competitionsButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-
-        Button matchesButton = new Button("Manage Matches");
-
-        matchesButton.setPrefWidth(300);
-        matchesButton.setPrefHeight(45);
-
-        matchesButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-
-        Button logoutButton = new Button("Logout");
-
-        logoutButton.setPrefWidth(300);
         logoutButton.setPrefHeight(45);
 
         logoutButton.setStyle(
@@ -86,38 +81,83 @@ public class SportsAssociationDashboard {
         );
 
 
-        logoutButton.setOnAction(e -> {
-            callBackAction.run();
+        // Dashboard Navigation
+        dashboardButton.setOnAction(e -> {
+
+            // Already on Dashboard
+
         });
 
 
-        VBox vb = new VBox(
+        // Clubs Navigation
+        clubsButton.setOnAction(e -> {
+
+            callBackClubs.run();
+
+        });
+
+
+        // Tournaments Navigation
+        tournamentsButton.setOnAction(e -> {
+
+            callBackTournaments.run();
+
+        });
+
+
+        // Logout Navigation
+        logoutButton.setOnAction(e -> {
+
+            callBackLogin.run();
+
+        });
+
+
+        // Left Panel
+        VBox leftPanel = new VBox(
                 18,
                 title,
-                subtitle,
+                dashboardButton,
                 clubsButton,
-                playersButton,
-                coachesButton,
-                competitionsButton,
-                matchesButton,
+                tournamentsButton,
                 logoutButton
         );
 
-        vb.setAlignment(Pos.CENTER);
+        leftPanel.setAlignment(
+                Pos.TOP_CENTER
+        );
 
-        vb.setStyle(
-                "-fx-background-color:#F5F7FA;-fx-padding:40px;"
+        leftPanel.setStyle(
+                "-fx-background-color:#1E3A8A;-fx-padding:35px 20px;"
         );
 
 
-        Scene dashboardScene = new Scene(
-                vb,
-                Login.loginStage.getWidth(),
-                Login.loginStage.getHeight()
-        );
+        
+
+
+        // Main Layout
+        BorderPane root =
+                new BorderPane();
+
+        root.setLeft(leftPanel);
+
+        
+
+
+        // Dashboard Scene
+        Scene dashboardScene =
+                new Scene(
+                        root,
+                        Login.loginStage.getWidth(),
+                        Login.loginStage.getHeight()
+                );
+
 
         scene = dashboardScene;
 
+
         return scene;
+
     }
+
 }
