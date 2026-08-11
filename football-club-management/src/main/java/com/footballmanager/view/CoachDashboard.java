@@ -4,106 +4,109 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 public class CoachDashboard {
 
-    private Scene scene;
+private Scene scene;
+public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackAttendance, Runnable callBackPerformance, Runnable callBackLogin) {
 
-    Scene getDashboardScene(Runnable callBackAction) {
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// LEFT PANEL
 
-        Label title = new Label("Coach");
-        title.setStyle(
-                "-fx-font-size:28px;-fx-font-weight:bold;"
-        );
+    // Page Title
+    Label title = new Label("Coach");
+    title.setStyle(
+            "-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:white;"
+    );
 
+    // Dashboard Button
+    Button dashboardButton = new Button("Dashboard");
+    dashboardButton.setPrefWidth(220);
+    dashboardButton.setPrefHeight(45);
+    dashboardButton.setStyle(
+            "-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        Label subtitle = new Label("Coach Dashboard");
+    // Attendance Button
+    Button attendanceButton = new Button("Attendance");
+    attendanceButton.setPrefWidth(220);
+    attendanceButton.setPrefHeight(45);
+    attendanceButton.setStyle(
+            "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        subtitle.setStyle(
-                "-fx-font-size:18px;-fx-text-fill:gray;"
-        );
+    // Performance Button
+    Button performanceButton = new Button("Performance");
+    performanceButton.setPrefWidth(220);
+    performanceButton.setPrefHeight(45);
+    performanceButton.setStyle(
+            "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
+    // Logout Button
+    Button logoutButton = new Button("Logout");
+    logoutButton.setPrefWidth(220);
+    logoutButton.setPrefHeight(45);
+    logoutButton.setStyle(
+            "-fx-background-color:#DC2626;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        Button playersButton = new Button("View Players");
+    // Dashboard Navigation
+    dashboardButton.setOnAction(e -> {
+        callBackDashboard.run();
 
-        playersButton.setPrefWidth(300);
-        playersButton.setPrefHeight(45);
+    });
 
-        playersButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+    // Attendance Navigation
+    attendanceButton.setOnAction(e -> {
+        callBackAttendance.run();
 
+    });
 
-        Button trainingButton = new Button("Training Schedule");
+    // Performance Navigation
+    performanceButton.setOnAction(e -> {
+        callBackPerformance.run();
 
-        trainingButton.setPrefWidth(300);
-        trainingButton.setPrefHeight(45);
+    });
 
-        trainingButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+    // Logout Navigation
+    logoutButton.setOnAction(e -> {
+        callBackLogin.run();
 
+    });
 
-        Button matchesButton = new Button("Upcoming Matches");
+    // Left Panel
+    VBox leftPanel = new VBox(
+            18,
+            title,
+            dashboardButton,
+            attendanceButton,
+            performanceButton,
+            logoutButton
+    );
 
-        matchesButton.setPrefWidth(300);
-        matchesButton.setPrefHeight(45);
+    leftPanel.setAlignment(Pos.TOP_CENTER);
+    leftPanel.setStyle(
+            "-fx-background-color:#1E3A8A;-fx-padding:35px 20px;"
+    );
 
-        matchesButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// DASHBOARD CONTENT
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// MAIN LAYOUT
 
-        Button performanceButton = new Button("Player Performance");
+    BorderPane root = new BorderPane();
+    root.setLeft(leftPanel);
 
-        performanceButton.setPrefWidth(300);
-        performanceButton.setPrefHeight(45);
+    // Dashboard Scene
+    Scene dashboardScene = new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+    scene = dashboardScene;
+    Login.loginStage.setMaximized(true);
+    return scene;
 
-        performanceButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+}
 
-
-        Button logoutButton = new Button("Logout");
-
-        logoutButton.setPrefWidth(300);
-        logoutButton.setPrefHeight(45);
-
-        logoutButton.setStyle(
-                "-fx-background-color:#DC2626;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-        logoutButton.setOnAction(e -> {
-            callBackAction.run();
-        });
-
-        VBox vb = new VBox(
-                18,
-                title,
-                subtitle,
-                playersButton,
-                trainingButton,
-                matchesButton,
-                performanceButton,
-                logoutButton
-        );
-
-        vb.setAlignment(Pos.CENTER);
-
-        vb.setStyle(
-                "-fx-background-color:#F5F7FA;-fx-padding:40px;"
-        );
-
-
-        Scene dashboardScene = new Scene(
-                vb,
-                850,
-                650
-        );
-
-        scene = dashboardScene;
-
-        return scene;
-    }
 }

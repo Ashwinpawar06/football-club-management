@@ -1,496 +1,677 @@
 package com.footballmanager.view;
 
 import javafx.application.Application;
-
 import javafx.geometry.Pos;
-
 import javafx.scene.Scene;
-
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
-
-import javafx.scene.text.Text;
-
 import javafx.stage.Stage;
 
-public class Login extends Application {
+public class Login extends Application{
 
-    public static Stage loginStage;
+private Scene loginScene;
+public static Stage loginStage;
 
-    private Scene loginScene;
+public void start(Stage stage) {
 
+    loginStage = stage;
+    Label title = new Label("Football Club Management System");
+    title.setStyle(
+            "-fx-font-size:26px;-fx-font-weight:bold;"
+    );
 
-    @Override
-    public void start(Stage stage) throws Exception {
+    Label roleLabel = new Label("Select Role");
 
-        loginStage = stage;
+    MenuButton menu = new MenuButton("Select Role");
+    MenuItem sportsAssociationAdmin = new MenuItem("Sports Association Admin");
+    MenuItem clubAdmin = new MenuItem("Club Admin");
+    MenuItem coach = new MenuItem("Coach");
+    MenuItem player = new MenuItem("Player");
+    menu.getItems().addAll(sportsAssociationAdmin, clubAdmin, coach, player);
+    sportsAssociationAdmin.setOnAction(e -> {
 
-        loginStage.setMaximized(true);
+        menu.setText("Sports Association Admin");
 
+    });
 
-        // Role Dropdown
-        MenuItem sp = new MenuItem("Sports Association Admin");
+    clubAdmin.setOnAction(e -> {
+        menu.setText("Club Admin");
+    });
 
-        MenuItem cl = new MenuItem("Club Admin");
+    coach.setOnAction(e -> {
+        menu.setText("Coach");
+    });
 
-        MenuItem ch = new MenuItem("Coach");
+    player.setOnAction(e -> {
+        menu.setText("Player");
+    });
 
-        MenuItem pl = new MenuItem("Player");
+    TextField usernameField = new TextField();
+    usernameField.setPromptText("Username");
 
+    PasswordField passwordField = new PasswordField();
+    passwordField.setPromptText("Password");
 
-        MenuButton menu = new MenuButton("Select Role");
+    Button loginButton = new Button("Login");
 
-        menu.getItems().addAll(sp, cl, ch, pl);
+    loginButton.setPrefWidth(150);
+    loginButton.setPrefHeight(40);
 
-        menu.setPrefWidth(320);
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// LOGIN NAVIGATION
 
-        menu.setPrefHeight(40);
+    loginButton.setOnAction(e -> {
+        String selectedRole = menu.getText();
 
+        // Sports Association Admin Navigation
+        if (selectedRole.equals("Sports Association Admin")) {
+            openSportsAssociationDashboard();
+        }
 
-        // Role Selection
-        sp.setOnAction(e -> {
+        // Club Admin Navigation
+        else if (selectedRole.equals("Club Admin")) {
+            openClubAdminDashboard();
+        }
 
-            menu.setText("Sports Association Admin");
+        // Coach Navigation
+        else if (selectedRole.equals("Coach")) {
+            openCoachDashboard();
+        }
 
-        });
+        // Player Navigation
+        else if (selectedRole.equals("Player")) {
+            openPlayerDashboard();
+        }
 
+    });
 
-        cl.setOnAction(e -> {
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// LOGIN UI
+/// 
 
-            menu.setText("Club Admin");
+    VBox loginBox = new VBox(
+            15,
+            title,
+            roleLabel,
+            menu,
+            usernameField,
+            passwordField,
+            loginButton
+    );
 
-        });
+    loginBox.setAlignment(Pos.CENTER);
 
+    // ImageView Img = new ImageView("asset\\images\\football.png");
 
-        ch.setOnAction(e -> {
+    BorderPane root = new BorderPane();
 
-            menu.setText("Coach");
+    // root.setLeft(Img);
 
-        });
+    root.setCenter(loginBox);
 
+    loginScene = new Scene(root);
+    loginStage.setScene(loginScene);
+    loginStage.setMaximized(true);
+    loginStage.show();
 
-        pl.setOnAction(e -> {
+}
 
-            menu.setText("Player");
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// SPORTS ASSOCIATION ADMIN NAVIGATION
 
-        });
+private void openSportsAssociationDashboard() {
 
+    SportsAssociationDashboard dashboard = new SportsAssociationDashboard();
 
-        Text roleText = new Text("Role");
+    Runnable callBackLogin = new Runnable() {
 
+        public void run() {
 
-        VBox vb1 = new VBox(
-                8,
-                roleText,
-                menu
-        );
+            loginStage.setScene(loginScene);
 
+        }
 
-        // Username
-        Text t1 = new Text("Username");
+    };
 
-        TextField username = new TextField();
+    Runnable callBackClubs = new Runnable() {
 
-        username.setPromptText("Enter your username");
+        public void run() {
 
-        username.setPrefWidth(320);
+            openClubs();
 
-        username.setPrefHeight(40);
+        }
 
+    };
 
-        VBox vb2 = new VBox(
-                8,
-                t1,
-                username
-        );
+    Runnable callBackTournaments = new Runnable() {
 
+        public void run() {
 
-        // Password
-        Text t2 = new Text("Password");
+            openTournaments();
 
-        PasswordField password = new PasswordField();
+        }
 
-        password.setPromptText("Enter your password");
+    };
 
-        password.setPrefWidth(320);
+    loginStage.setScene(dashboard.getDashboardScene(callBackLogin, callBackClubs, callBackTournaments));
 
-        password.setPrefHeight(40);
+}
 
+private void openClubs() {
 
-        VBox vb3 = new VBox(
-                8,
-                t2,
-                password
-        );
+    Clubs clubs = new Clubs();
 
+    Runnable callBackDashboard = new Runnable() {
 
-        // Login Button
-        Button loginButton = new Button("Sign In");
+        public void run() {
 
-        loginButton.setPrefWidth(320);
+            openSportsAssociationDashboard();
 
-        loginButton.setPrefHeight(42);
+        }
 
-        loginButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+    };
 
+    Runnable callBackTournaments = new Runnable() {
 
-        // Login Navigation
-        loginButton.setOnAction(e -> {
+        public void run() {
 
-            String selectedRole = menu.getText();
+            openTournaments();
 
+        }
 
-            if (selectedRole.equals("Sports Association Admin")) {
+    };
 
-                openSportsAssociationDashboard();
+    Runnable callBackLogin = new Runnable() {
 
-            }
+        public void run() {
 
+            loginStage.setScene(loginScene);
 
-            else if (selectedRole.equals("Club Admin")) {
+        }
 
-                ClubAdminDashboard dashboard =
-                        new ClubAdminDashboard();
+    };
 
+    loginStage.setScene(clubs.getClubsScene(callBackDashboard, callBackTournaments, callBackLogin));
 
-                Runnable callBackLogin = new Runnable() {
+}
 
-                    public void run() {
+private void openTournaments() {
 
-                        loginStage.setScene(loginScene);
+    Tournaments tournaments = new Tournaments();
 
-                    }
+    Runnable callBackDashboard = new Runnable() {
 
-                };
+        public void run() {
 
+            openSportsAssociationDashboard();
 
-                loginStage.setScene(
-                        dashboard.getDashboardScene(callBackLogin)
-                );
+        }
 
-            }
+    };
 
+    Runnable callBackClubs = new Runnable() {
 
-            else if (selectedRole.equals("Coach")) {
+        public void run() {
 
-                CoachDashboard dashboard =
-                        new CoachDashboard();
+            openClubs();
 
+        }
 
-                Runnable callBackLogin = new Runnable() {
+    };
 
-                    public void run() {
+    Runnable callBackLogin = new Runnable() {
 
-                        loginStage.setScene(loginScene);
+        public void run() {
 
-                    }
+            loginStage.setScene(loginScene);
 
-                };
+        }
 
+    };
 
-                loginStage.setScene(
-                        dashboard.getDashboardScene(callBackLogin)
-                );
+    loginStage.setScene(tournaments.getTournamentsScene(callBackDashboard, callBackClubs, callBackLogin));
 
-            }
+}
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// CLUB ADMIN NAVIGATION
 
-            else if (selectedRole.equals("Player")) {
+private void openClubAdminDashboard() {
 
-                PlayerDashboard dashboard =
-                        new PlayerDashboard();
+    ClubAdminDashboard dashboard = new ClubAdminDashboard();
 
+    Runnable callBackDashboard = new Runnable() {
 
-                Runnable callBackLogin = new Runnable() {
+        public void run() {
 
-                    public void run() {
+            openClubAdminDashboard();
 
-                        loginStage.setScene(loginScene);
+        }
 
-                    }
+    };
 
-                };
+    Runnable callBackLogin = new Runnable() {
 
+        public void run() {
 
-                loginStage.setScene(
-                        dashboard.getDashboardScene(callBackLogin)
-                );
+            loginStage.setScene(loginScene);
 
-            }
+        }
 
-        });
+    };
 
+    Runnable callBackCoaches = new Runnable() {
 
-        // Forgot Password
-        Label forgot = new Label("Forgot Password?");
+        public void run() {
 
-        forgot.setStyle(
-                "-fx-text-fill:#2563EB;-fx-font-size:14px;"
-        );
+            openCoaches();
 
+        }
 
-        // Login Card Heading
-        Text heading = new Text("Sign in to your account");
+    };
 
-        heading.setStyle(
-                "-fx-font-size:24px;-fx-font-weight:bold;"
-        );
+    Runnable callBackPlayers = new Runnable() {
 
+        public void run() {
 
-        // App Title
-        Text title = new Text("Football Sports Association");
+            openPlayers();
 
-        title.setStyle(
-                "-fx-font-size:28px;-fx-font-weight:bold;"
-        );
+        }
 
+    };
 
-        // Subtitle
-        Text subtitle = new Text("Management System");
+    loginStage.setScene(dashboard.getDashboardScene(callBackDashboard, callBackLogin, callBackCoaches, callBackPlayers));
 
-        subtitle.setStyle(
-                "-fx-font-size:18px;-fx-text-fill:gray;"
-        );
+}
 
+private void openCoaches() {
 
-        // Logo
-        Label logo = new Label("⚽");
+    Coaches coaches = new Coaches();
 
-        logo.setPrefSize(80, 80);
+    Runnable callBackDashboard = new Runnable() {
 
-        logo.setAlignment(Pos.CENTER);
+        public void run() {
 
-        logo.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:30px;-fx-background-radius:15;"
-        );
+            openClubAdminDashboard();
 
+        }
 
-        // Login Card
-        VBox card = new VBox(
-                20,
-                heading,
-                vb1,
-                vb2,
-                vb3,
-                loginButton,
-                forgot
-        );
+    };
 
-        card.setAlignment(Pos.CENTER);
+    Runnable callBackCoaches = new Runnable() {
 
-        card.setPrefSize(450, 500);
+        public void run() {
 
-        card.setStyle(
-                "-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#DDDDDD;-fx-border-radius:12;"
-        );
+            openCoaches();
 
+        }
 
-        // Footer
-        Label footer = new Label(
-                "© 2026 Football Sports Association. All rights reserved."
-        );
+    };
 
-        footer.setStyle(
-                "-fx-text-fill:gray;-fx-font-size:13px;"
-        );
+    Runnable callBackPlayers = new Runnable() {
 
+        public void run() {
 
-        // Main Layout
-        VBox vb = new VBox(
-                18,
-                logo,
-                title,
-                subtitle,
-                card,
-                footer
-        );
+            openPlayers();
 
-        vb.setAlignment(Pos.CENTER);
+        }
 
-        vb.setStyle(
-                "-fx-background-color:#F5F7FA;-fx-padding:20px 20px;"
-        );
+    };
 
+    Runnable callBackLogin = new Runnable() {
 
-        // Login Scene
-        Scene scene = new Scene(
-                vb,
-                loginStage.getWidth(),
-                loginStage.getHeight()
-        );
+        public void run() {
 
-        loginScene = scene;
+            loginStage.setScene(loginScene);
 
+        }
 
-        loginStage.setTitle(
-                "Football Sports Association"
-        );
+    };
 
-        loginStage.setScene(loginScene);
+    loginStage.setScene(coaches.getCoachesScene(callBackDashboard, callBackCoaches, callBackPlayers, callBackLogin));
 
-        loginStage.show();
+}
 
-    }
+private void openPlayers() {
 
+    Players players = new Players();
 
-    // Sports Association Dashboard Navigation
-    private void openSportsAssociationDashboard() {
+    Runnable callBackDashboard = new Runnable() {
 
-        SportsAssociationDashboard dashboard =
-                new SportsAssociationDashboard();
+        public void run() {
 
+            openClubAdminDashboard();
 
-        Runnable callBackLogin = new Runnable() {
+        }
 
-            public void run() {
+    };
 
-                loginStage.setScene(loginScene);
+    Runnable callBackCoaches = new Runnable() {
 
-            }
+        public void run() {
 
-        };
+            openCoaches();
 
+        }
 
-        Runnable callBackClubs = new Runnable() {
+    };
 
-            public void run() {
+    Runnable callBackPlayers = new Runnable() {
 
-                openClubs();
+        public void run() {
 
-            }
+            openPlayers();
 
-        };
+        }
 
+    };
 
-        Runnable callBackTournaments = new Runnable() {
+    Runnable callBackLogin = new Runnable() {
 
-            public void run() {
+        public void run() {
 
-                openTournaments();
+            loginStage.setScene(loginScene);
 
-            }
+        }
 
-        };
+    };
 
+    loginStage.setScene(players.getPlayersScene(callBackDashboard, callBackCoaches, callBackPlayers, callBackLogin));
 
-        loginStage.setScene(
-                dashboard.getDashboardScene(
-                        callBackLogin,
-                        callBackClubs,
-                        callBackTournaments
-                )
-        );
+}
 
-    }
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// COACH NAVIGATION
 
+private void openCoachDashboard() {
 
-    // Clubs Navigation
-    private void openClubs() {
+    CoachDashboard dashboard = new CoachDashboard();
 
-        Clubs clubs =
-                new Clubs();
+    Runnable callBackDashboard = new Runnable() {
 
+        public void run() {
 
-        Runnable callBackDashboard = new Runnable() {
+            openCoachDashboard();
 
-            public void run() {
+        }
 
-                openSportsAssociationDashboard();
+    };
 
-            }
+    Runnable callBackAttendance = new Runnable() {
 
-        };
+        public void run() {
 
+            openAttendance();
 
-        Runnable callBackTournaments = new Runnable() {
+        }
 
-            public void run() {
+    };
 
-                openTournaments();
+    Runnable callBackPerformance = new Runnable() {
 
-            }
+        public void run() {
 
-        };
+            openPerformance();
 
+        }
 
-        Runnable callBackLogin = new Runnable() {
+    };
 
-            public void run() {
+    Runnable callBackLogin = new Runnable() {
 
-                loginStage.setScene(loginScene);
+        public void run() {
 
-            }
+            loginStage.setScene(loginScene);
 
-        };
+        }
 
+    };
 
-        loginStage.setScene(
-                clubs.getClubsScene(
-                        callBackDashboard,
-                        callBackTournaments,
-                        callBackLogin
-                )
-        );
+    loginStage.setScene(dashboard.getDashboardScene(callBackDashboard, callBackAttendance, callBackPerformance, callBackLogin));
 
-    }
+}
 
+private void openAttendance() {
 
-    // Tournaments Navigation
-    private void openTournaments() {
+    Attendance attendance = new Attendance();
 
-        Tournaments tournaments =
-                new Tournaments();
+    Runnable callBackDashboard = new Runnable() {
 
+        public void run() {
 
-        Runnable callBackDashboard = new Runnable() {
+            openCoachDashboard();
 
-            public void run() {
+        }
 
-                openSportsAssociationDashboard();
+    };
 
-            }
+    Runnable callBackAttendance = new Runnable() {
 
-        };
+        public void run() {
 
+            openAttendance();
 
-        Runnable callBackClubs = new Runnable() {
+        }
 
-            public void run() {
+    };
 
-                openClubs();
+    Runnable callBackPerformance = new Runnable() {
 
-            }
+        public void run() {
 
-        };
+            openPerformance();
 
+        }
 
-        Runnable callBackLogin = new Runnable() {
+    };
 
-            public void run() {
+    Runnable callBackLogin = new Runnable() {
 
-                loginStage.setScene(loginScene);
+        public void run() {
 
-            }
+            loginStage.setScene(loginScene);
 
-        };
+        }
 
+    };
 
-        loginStage.setScene(
-                tournaments.getTournamentsScene(
-                        callBackDashboard,
-                        callBackClubs,
-                        callBackLogin
-                )
-        );
+    loginStage.setScene(attendance.getAttendanceScene(callBackDashboard, callBackAttendance, callBackPerformance, callBackLogin));
 
-    }
+}
+
+private void openPerformance() {
+
+    Performance performance = new Performance();
+
+    Runnable callBackDashboard = new Runnable() {
+
+        public void run() {
+
+            openCoachDashboard();
+
+        }
+
+    };
+
+    Runnable callBackAttendance = new Runnable() {
+
+        public void run() {
+
+            openAttendance();
+
+        }
+
+    };
+
+    Runnable callBackPerformance = new Runnable() {
+
+        public void run() {
+
+            openPerformance();
+
+        }
+
+    };
+
+    Runnable callBackLogin = new Runnable() {
+
+        public void run() {
+
+            loginStage.setScene(loginScene);
+
+        }
+
+    };
+
+    loginStage.setScene(performance.getPerformanceScene(callBackDashboard, callBackAttendance, callBackPerformance, callBackLogin));
+
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// PLAYER NAVIGATION
+
+private void openPlayerDashboard() {
+    PlayerDashboard dashboard = new PlayerDashboard();
+    Runnable callBackDashboard = new Runnable() {
+        public void run() {
+            openPlayerDashboard();
+        }
+    };
+
+    Runnable callBackMyPerformance = new Runnable() {
+
+        public void run() {
+
+            openMyPerformance();
+
+        }
+
+    };
+
+    Runnable callBackProfile = new Runnable() {
+
+        public void run() {
+
+            openProfile();
+
+        }
+
+    };
+
+    Runnable callBackLogin = new Runnable() {
+
+        public void run() {
+
+            loginStage.setScene(loginScene);
+
+        }
+
+    };
+
+    loginStage.setScene(dashboard.getDashboardScene(callBackDashboard, callBackMyPerformance, callBackProfile, callBackLogin));
+
+}
+
+private void openMyPerformance() {
+
+    MyPerformance myPerformance = new MyPerformance();
+
+    Runnable callBackDashboard = new Runnable() {
+
+        public void run() {
+
+            openPlayerDashboard();
+
+        }
+
+    };
+
+    Runnable callBackMyPerformance = new Runnable() {
+
+        public void run() {
+
+            openMyPerformance();
+
+        }
+
+    };
+
+    Runnable callBackProfile = new Runnable() {
+
+        public void run() {
+
+            openProfile();
+
+        }
+
+    };
+
+    Runnable callBackLogin = new Runnable() {
+
+        public void run() {
+
+            loginStage.setScene(loginScene);
+
+        }
+
+    };
+
+    loginStage.setScene(myPerformance.getMyPerformanceScene(callBackDashboard, callBackMyPerformance, callBackProfile, callBackLogin));
+
+}
+
+private void openProfile() {
+
+    Profile profile = new Profile();
+
+    Runnable callBackDashboard = new Runnable() {
+
+        public void run() {
+
+            openPlayerDashboard();
+
+        }
+
+    };
+
+    Runnable callBackMyPerformance = new Runnable() {
+
+        public void run() {
+
+            openMyPerformance();
+
+        }
+
+    };
+
+    Runnable callBackProfile = new Runnable() {
+
+        public void run() {
+
+            openProfile();
+
+        }
+
+    };
+
+    Runnable callBackLogin = new Runnable() {
+
+        public void run() {
+
+            loginStage.setScene(loginScene);
+
+        }
+
+    };
+
+    loginStage.setScene(profile.getProfileScene(callBackDashboard, callBackMyPerformance, callBackProfile, callBackLogin));
+
+}
 
 }

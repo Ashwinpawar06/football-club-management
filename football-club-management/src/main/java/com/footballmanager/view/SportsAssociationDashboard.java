@@ -9,155 +9,99 @@ import javafx.scene.layout.VBox;
 
 public class SportsAssociationDashboard {
 
-    private Scene scene;
+private Scene scene;
+public Scene getDashboardScene(Runnable callBackLogin, Runnable callBackClubs, Runnable callBackTournaments) {
 
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// LEFT PANEL
 
-    public Scene getDashboardScene(
-            Runnable callBackLogin,
-            Runnable callBackClubs,
-            Runnable callBackTournaments
-    ) {
+    // Page Title
+    Label title = new Label("Sports Association Admin");
+    title.setStyle(
+            "-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:white;"
+    );
 
+    // Dashboard Button
+    Button dashboardButton = new Button("Dashboard");
+    dashboardButton.setPrefWidth(220);
+    dashboardButton.setPrefHeight(45);
+    dashboardButton.setStyle(
+            "-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        // Page Title
-        Label title = new Label(
-                "Sports Association Admin"
-        );
+    // Clubs Button
+    Button clubsButton = new Button("Clubs");
+    clubsButton.setPrefWidth(220);
+    clubsButton.setPrefHeight(45);
+    clubsButton.setStyle(
+            "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        title.setStyle(
-                "-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:white;"
-        );
+    // Tournaments Button
+    Button tournamentsButton = new Button("Tournaments");
+    tournamentsButton.setPrefWidth(220);
+    tournamentsButton.setPrefHeight(45);
+    tournamentsButton.setStyle(
+            "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
+    // Logout Button
+    Button logoutButton = new Button("Logout");
 
-        // Dashboard Button
-        Button dashboardButton =
-                new Button("Dashboard");
+    logoutButton.setPrefWidth(220);
+    logoutButton.setPrefHeight(45);
+    logoutButton.setStyle(
+            "-fx-background-color:#DC2626;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
+    );
 
-        dashboardButton.setPrefWidth(220);
+    // Dashboard Navigation
+    // Already on Dashboard
 
-        dashboardButton.setPrefHeight(45);
+    // Clubs Navigation
+    clubsButton.setOnAction(e -> {
+        callBackClubs.run();
 
-        dashboardButton.setStyle(
-                "-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+    });
 
+    // Tournaments Navigation
+    tournamentsButton.setOnAction(e -> {
+        callBackTournaments.run();
 
-        // Clubs Button
-        Button clubsButton =
-                new Button("Clubs");
+    });
 
-        clubsButton.setPrefWidth(220);
+    // Logout Navigation
+    logoutButton.setOnAction(e -> {
+        callBackLogin.run();
 
-        clubsButton.setPrefHeight(45);
+    });
 
-        clubsButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
+    // Left Panel
+    VBox leftPanel = new VBox(
+            18,
+            title,
+            dashboardButton,
+            clubsButton,
+            tournamentsButton,
+            logoutButton
+    );
 
+    leftPanel.setAlignment(Pos.TOP_CENTER);
+    leftPanel.setStyle(
+            "-fx-background-color:#1E3A8A;-fx-padding:35px 20px;"
+    );
 
-        // Tournaments Button
-        Button tournamentsButton =
-                new Button("Tournaments");
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-        tournamentsButton.setPrefWidth(220);
+    // Main Layout
+    BorderPane root = new BorderPane();
+    root.setLeft(leftPanel);
 
-        tournamentsButton.setPrefHeight(45);
+    // Dashboard Scene
+    Scene dashboardScene = new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+    Login.loginStage.setMaximized(true);
+    scene = dashboardScene;
+    return scene;
 
-        tournamentsButton.setStyle(
-                "-fx-background-color:#2563EB;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-
-        // Logout Button
-        Button logoutButton =
-                new Button("Logout");
-
-        logoutButton.setPrefWidth(220);
-
-        logoutButton.setPrefHeight(45);
-
-        logoutButton.setStyle(
-                "-fx-background-color:#DC2626;-fx-text-fill:white;-fx-font-size:15px;-fx-background-radius:5;"
-        );
-
-
-        // Dashboard Navigation
-        dashboardButton.setOnAction(e -> {
-
-            // Already on Dashboard
-
-        });
-
-
-        // Clubs Navigation
-        clubsButton.setOnAction(e -> {
-
-            callBackClubs.run();
-
-        });
-
-
-        // Tournaments Navigation
-        tournamentsButton.setOnAction(e -> {
-
-            callBackTournaments.run();
-
-        });
-
-
-        // Logout Navigation
-        logoutButton.setOnAction(e -> {
-
-            callBackLogin.run();
-
-        });
-
-
-        // Left Panel
-        VBox leftPanel = new VBox(
-                18,
-                title,
-                dashboardButton,
-                clubsButton,
-                tournamentsButton,
-                logoutButton
-        );
-
-        leftPanel.setAlignment(
-                Pos.TOP_CENTER
-        );
-
-        leftPanel.setStyle(
-                "-fx-background-color:#1E3A8A;-fx-padding:35px 20px;"
-        );
-
-
-        
-
-
-        // Main Layout
-        BorderPane root =
-                new BorderPane();
-
-        root.setLeft(leftPanel);
-
-        
-
-
-        // Dashboard Scene
-        Scene dashboardScene =
-                new Scene(
-                        root,
-                        Login.loginStage.getWidth(),
-                        Login.loginStage.getHeight()
-                );
-
-
-        scene = dashboardScene;
-
-
-        return scene;
-
-    }
+}
 
 }
