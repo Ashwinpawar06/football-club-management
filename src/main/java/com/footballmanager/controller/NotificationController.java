@@ -6,11 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.footballmanager.dao.NotificationDAO;
 import com.footballmanager.model.NotificationItem;
 
 public class NotificationController {
 
     private static final List<NotificationItem> notifications = new CopyOnWriteArrayList<>();
+    private static final NotificationDAO notificationDAO = new NotificationDAO();
 
     public static synchronized void addNotification(NotificationItem notification) {
         if (notification == null) {
@@ -22,9 +24,19 @@ public class NotificationController {
                 : notification.getTime());
 
         notifications.add(0, notification);
+        // Persist to Firestore asynchronously / safely
+        try {
+            new Thread(() -> notificationDAO.saveNotificationItem(notification)).start();
+        } catch (Exception ignored) {}
     }
 
     public static List<NotificationItem> getNotifications() {
+        if (notifications.isEmpty()) {
+            List<NotificationItem> fromDb = notificationDAO.getNotificationItems();
+            if (!fromDb.isEmpty()) {
+                notifications.addAll(fromDb);
+            }
+        }
         return new ArrayList<>(notifications);
     }
 

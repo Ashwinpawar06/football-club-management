@@ -1,41 +1,86 @@
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\config\FirebaseConfig.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\AttendanceController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\AuthController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\ClubController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\ClubRequestController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\CoachController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\FirestoreController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\PerformanceController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\PlayerController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\controller\TournamentController.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\dao\ClubRequestDAO.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\dao\CoachDAO.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\dao\PerformanceDAO.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\dao\PlayerDAO.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\dao\TournamentDAO.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\Main.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Club.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\ClubAdminDash.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Coach.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Member.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\PerformanceModel.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\PlayerDashboardModel.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Playermodel.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Playerprofilemodel.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\model\Tournament.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Attendance.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\ClubAdminDashboard.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\ClubRequest.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Clubs.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\CoachDashboard.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Coaches.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\CoachTournaments.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Login.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\MyPerformance.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Performance.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\PlayerDashboard.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Players.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Profile.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\SignUp.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\SportsAssociationDashboard.java
-C:\Users\ADMIN\Desktop\New folder didi\football-club-management\src\main\java\com\footballmanager\view\Tournaments.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\config\AppConfig.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\config\DatabaseConfig.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\config\FirebaseConfig.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\config\FirestoreSeeder.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\AttendanceController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\AuthController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\ClubController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\ClubRequestController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\CoachController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\FirestoreController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\NotificationController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\PerformanceController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\PlayerController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\RoleUtil.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\controller\TournamentController.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\AssociationDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\AttendanceDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\AuditLogDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\BaseDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubRequestDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\CoachDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\LocationDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\MatchDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\NotificationDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\PaymentDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\PerformanceDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\PlayerDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\TeamDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\TournamentDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\UserDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\Main.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Association.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Attendance.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\AuditLog.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\BattingScore.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\BowlingFigure.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Club.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\ClubAdminDash.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Coach.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Location.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Match.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\MatchInnings.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Member.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Notification.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\NotificationItem.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Payment.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Performance.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\PerformanceModel.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Player.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\PlayerDashboardModel.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Playermodel.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Playerprofilemodel.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Role.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Team.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Tournament.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\TournamentPoints.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\TrainingSession.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\User.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\util\AlertUtil.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\util\DateUtil.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\util\PasswordUtil.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\util\ValidationUtil.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\AssociationNotifications.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Attendance.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubAdminDashboard.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubAdminNotifications.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubRequest.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Clubs.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\CoachDashboard.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Coaches.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\CoachNotifications.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\CoachProfile.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\CoachTournaments.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Login.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\MyPerformance.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Notifications.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Performance.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\PlayerDashboard.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\PlayerNotifications.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Players.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\PlayerTournaments.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Profile.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\SignUp.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\SportsAssociationDashboard.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Tournaments.java

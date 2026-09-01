@@ -3,81 +3,170 @@ package com.footballmanager.dao;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.footballmanager.config.FirebaseConfig;
 import com.footballmanager.model.Tournament;
+import com.footballmanager.model.TournamentPoints;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
-import com.google.cloud.firestore.Firestore;
+import com.google.cloud.firestore.QueryDocumentSnapshot;
 import com.google.cloud.firestore.QuerySnapshot;
+import com.google.cloud.firestore.SetOptions;
 
-public class TournamentDAO {
-      private Firestore db = FirebaseConfig.getFirestore();
+/**
+ * Enterprise Tournament & Standings DAO backed by Google Cloud Firestore.
+ */
+public class TournamentDAO extends BaseDAO {
 
-    public void saveTournament(Tournament tournament){
-        try{
-            db.collection("Tournaments")
-            .document(tournament.getTournament())
-            .create(tournament);
+    private static final String TOURNAMENT_COLLECTION = "Tournaments";
+    private static final String POINTS_COLLECTION = "TournamentPoints";
 
-            System.out.println("Data Inserted");
-        }catch(Exception e){
-            e.printStackTrace();
-        }
+    public List<Tournament> getTournament() {
+        return findAll();
     }
 
-    public List<Tournament> getTournament(){
+    public List<Tournament> findAll() {
         List<Tournament> list = new ArrayList<>();
-        try{
-            ApiFuture<QuerySnapshot> future = db.collection("Tournaments")
-                .get();
-
-            QuerySnapshot snapshot = future.get();
-            for(DocumentSnapshot doc : snapshot.getDocuments()){
-                Tournament tournament = doc.toObject(Tournament.class);
-                list.add(tournament);
+        try {
+            ApiFuture<QuerySnapshot> future = getFirestore().collection(TOURNAMENT_COLLECTION).get();
+            List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+            for (QueryDocumentSnapshot doc : docs) {
+                Tournament t = doc.toObject(Tournament.class);
+                if (t != null) {
+                    normalizeTournament(t, doc);
+                    list.add(t);
+                }
             }
-        }catch(Exception e){
-            e.printStackTrace();
+        } catch (Exception e) {
+            logger.error("Error retrieving tournaments from Firestore", e);
         }
         return list;
     }
 
-    public Tournament getTournamentById(String tournamentId) {
+    public Tournament getTournamentById(String tournamentIdStr) {
+        if (tournamentIdStr == null || tournamentIdStr.trim().isEmpty()) return null;
+        String query = tournamentIdStr.trim();
         try {
-            DocumentSnapshot doc = db.collection("Tournaments")
-                    .document(tournamentId)
-                    .get()
-                    .get();
+            DocumentSnapshot doc = getFirestore().collection(TOURNAMENT_COLLECTION).document(query).get().get();
             if (doc.exists()) {
-                return doc.toObject(Tournament.class);
+                Tournament t = doc.toObject(Tournament.class);
+                if (t != null) {
+                    normalizeTournament(t, doc);
+                    return t;
+                }
+            }
+
+            for (Tournament t : findAll()) {
+                if (query.equalsIgnoreCase(String.valueOf(t.getTournamentId())) ||
+                    query.equalsIgnoreCase(t.getTournament()) ||
+                    query.equalsIgnoreCase(t.getName())) {
+                    return t;
+                }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error finding tournament by ID/Name: {}", tournamentIdStr, e);
         }
         return null;
     }
 
-    public void updateTournament(Tournament tournament) {
+    public Tournament findById(int tournamentId) {
+        return getTournamentById(String.valueOf(tournamentId));
+    }
+
+    public Tournament findByName(String name) {
+        return getTournamentById(name);
+    }
+
+    public boolean saveTournament(Tournament tournament) {
+        if (tournament == null) return false;
         try {
-            db.collection("Tournaments")
-                    .document(tournament.getTournament())
-                    .set(tournament)
-                    .get();
-            System.out.println("Tournament Updated");
+            String docId = getDocId(tournament);
+            getFirestore().collection(TOURNAMENT_COLLECTION).document(docId).set(tournament, SetOptions.merge()).get();
+            logger.info("Saved tournament in Firestore: {}", docId);
+            return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error saving tournament: {}", tournament.getTournament(), e);
+            return false;
         }
     }
 
-    public void deleteTournament(String tournamentId) {
+    public void updateTournament(Tournament tournament) {
+        saveTournament(tournament);
+    }
+
+    public void deleteTournament(String tournamentIdStr) {
+        if (tournamentIdStr == null || tournamentIdStr.trim().isEmpty()) return;
         try {
-            db.collection("Tournaments")
-                    .document(tournamentId)
-                    .delete()
-                    .get();
-            System.out.println("Tournament Deleted");
+            String target = tournamentIdStr.trim();
+            getFirestore().collection(TOURNAMENT_COLLECTION).document(target).delete().get();
+            for (QueryDocumentSnapshot doc : getFirestore().collection(TOURNAMENT_COLLECTION).get().get().getDocuments()) {
+                Tournament t = doc.toObject(Tournament.class);
+                if (t != null && (target.equalsIgnoreCase(doc.getId()) ||
+                                   target.equalsIgnoreCase(t.getTournament()) ||
+                                   target.equalsIgnoreCase(t.getName()) ||
+                                   target.equalsIgnoreCase(String.valueOf(t.getTournamentId())))) {
+                    doc.getReference().delete().get();
+                }
+            }
+            logger.info("Deleted tournament from Firestore: {}", target);
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error deleting tournament: {}", tournamentIdStr, e);
+        }
+    }
+
+    public List<TournamentPoints> getPointsTable(int tournamentId) {
+        List<TournamentPoints> list = new ArrayList<>();
+        try {
+            ApiFuture<QuerySnapshot> future = getFirestore().collection(POINTS_COLLECTION).get();
+            List<QueryDocumentSnapshot> docs = future.get().getDocuments();
+            for (QueryDocumentSnapshot doc : docs) {
+                TournamentPoints tp = doc.toObject(TournamentPoints.class);
+                if (tp != null && (tp.getTournamentId() == tournamentId || tournamentId == 0)) {
+                    list.add(tp);
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Error retrieving points table for tournament: {}", tournamentId, e);
+        }
+        return list;
+    }
+
+    public boolean saveTournamentPoints(TournamentPoints tp) {
+        if (tp == null) return false;
+        try {
+            String docId = (tp.getTournamentName() != null ? tp.getTournamentName().trim() : "tour")
+                    + "_" + (tp.getTeamName() != null ? tp.getTeamName().trim() : "team");
+            getFirestore().collection(POINTS_COLLECTION).document(docId).set(tp, SetOptions.merge()).get();
+            return true;
+        } catch (Exception e) {
+            logger.error("Error saving tournament points", e);
+            return false;
+        }
+    }
+
+    private String getDocId(Tournament t) {
+        if (t.getTournament() != null && !t.getTournament().isBlank()) {
+            return t.getTournament().trim();
+        }
+        if (t.getName() != null && !t.getName().isBlank()) {
+            return t.getName().trim();
+        }
+        if (t.getTournamentId() > 0) {
+            return String.valueOf(t.getTournamentId());
+        }
+        return "tournament_" + System.currentTimeMillis();
+    }
+
+    private void normalizeTournament(Tournament t, DocumentSnapshot doc) {
+        if (t.getTournament() == null || t.getTournament().isBlank()) {
+            t.setTournament(t.getName() != null ? t.getName() : doc.getId());
+        }
+        if (t.getName() == null || t.getName().isBlank()) {
+            t.setName(t.getTournament());
+        }
+        if (t.getStatus() == null || t.getStatus().isBlank()) {
+            t.setStatus("Upcoming");
+        }
+        if (t.getFormat() == null || t.getFormat().isBlank()) {
+            t.setFormat("T20");
         }
     }
 }

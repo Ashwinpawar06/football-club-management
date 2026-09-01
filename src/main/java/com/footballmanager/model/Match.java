@@ -1,0 +1,192 @@
+package com.footballmanager.model;
+
+import java.time.LocalDateTime;
+
+/**
+ * Cricket Match Entity (T10, T20, ODI, Test, Practice)
+ */
+public class Match {
+
+    private int matchId;
+    private int tournamentId;
+    private String tournamentName;
+    private int teamAId;
+    private String teamAName;
+    private int teamBId;
+    private String teamBName;
+    private int locationId;
+    private String venueName;
+    private LocalDateTime matchDate;
+    private String format; // T10, T20, ODI, TEST, PRACTICE
+    private int tossWinnerTeamId;
+    private String tossDecision; // BAT, BOWL
+    private String status; // SCHEDULED, LIVE, COMPLETED, ABANDONED
+    private String resultSummary;
+
+    // Transient Live Scores
+    private String currentScoreTeamA;
+    private String currentScoreTeamB;
+
+    public Match() {
+        this.status = "SCHEDULED";
+        this.format = "T20";
+        this.tossDecision = "BAT";
+    }
+
+    public Match(int matchId, int tournamentId, int teamAId, int teamBId, int locationId, LocalDateTime matchDate, String format, String status) {
+        this();
+        this.matchId = matchId;
+        this.tournamentId = tournamentId;
+        this.teamAId = teamAId;
+        this.teamBId = teamBId;
+        this.locationId = locationId;
+        this.matchDate = matchDate;
+        this.format = format;
+        this.status = status;
+    }
+
+    public int getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(int matchId) {
+        this.matchId = matchId;
+    }
+
+    public int getTournamentId() {
+        return tournamentId;
+    }
+
+    public void setTournamentId(int tournamentId) {
+        this.tournamentId = tournamentId;
+    }
+
+    public String getTournamentName() {
+        return tournamentName;
+    }
+
+    public void setTournamentName(String tournamentName) {
+        this.tournamentName = tournamentName;
+    }
+
+    public int getTeamAId() {
+        return teamAId;
+    }
+
+    public void setTeamAId(int teamAId) {
+        this.teamAId = teamAId;
+    }
+
+    public String getTeamAName() {
+        return teamAName;
+    }
+
+    public void setTeamAName(String teamAName) {
+        this.teamAName = teamAName;
+    }
+
+    public int getTeamBId() {
+        return teamBId;
+    }
+
+    public void setTeamBId(int teamBId) {
+        this.teamBId = teamBId;
+    }
+
+    public String getTeamBName() {
+        return teamBName;
+    }
+
+    public void setTeamBName(String teamBName) {
+        this.teamBName = teamBName;
+    }
+
+    public int getLocationId() {
+        return locationId;
+    }
+
+    public void setLocationId(int locationId) {
+        this.locationId = locationId;
+    }
+
+    public String getVenueName() {
+        return venueName;
+    }
+
+    public void setVenueName(String venueName) {
+        this.venueName = venueName;
+    }
+
+    public LocalDateTime getMatchDate() {
+        return matchDate;
+    }
+
+    public void setMatchDate(LocalDateTime matchDate) {
+        this.matchDate = matchDate;
+    }
+
+    public String getFormat() {
+        return format;
+    }
+
+    public void setFormat(String format) {
+        this.format = format;
+    }
+
+    public int getTossWinnerTeamId() {
+        return tossWinnerTeamId;
+    }
+
+    public void setTossWinnerTeamId(int tossWinnerTeamId) {
+        this.tossWinnerTeamId = tossWinnerTeamId;
+    }
+
+    public String getTossDecision() {
+        return tossDecision;
+    }
+
+    public void setTossDecision(String tossDecision) {
+        this.tossDecision = tossDecision;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getResultSummary() {
+        return resultSummary;
+    }
+
+    public void setResultSummary(String resultSummary) {
+        this.resultSummary = resultSummary;
+    }
+
+    public String getCurrentScoreTeamA() {
+        return currentScoreTeamA;
+    }
+
+    public void setCurrentScoreTeamA(String currentScoreTeamA) {
+        this.currentScoreTeamA = currentScoreTeamA;
+    }
+
+    public String getCurrentScoreTeamB() {
+        return currentScoreTeamB;
+    }
+
+    public void setCurrentScoreTeamB(String currentScoreTeamB) {
+        this.currentScoreTeamB = currentScoreTeamB;
+    }
+
+    public String getMatchTitle() {
+        return (teamAName != null ? teamAName : "Team A") + " vs " + (teamBName != null ? teamBName : "Team B");
+    }
+
+    @Override
+    public String toString() {
+        return getMatchTitle() + " (" + format + " - " + status + ")";
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Football Club Management (Main)",
+            "request": "launch",
+            "mainClass": "com.footballmanager.Main",
+            "projectName": "football-club-management",
+            "vmArgs": "--enable-preview"
+        }
+    ]
+}

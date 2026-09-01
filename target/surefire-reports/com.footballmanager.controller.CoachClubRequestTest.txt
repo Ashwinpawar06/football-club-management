@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.footballmanager.controller.CoachClubRequestTest
--------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.footballmanager.controller.CoachClubRequestTest

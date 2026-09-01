@@ -397,6 +397,21 @@ public Scene getCoachesScene(
             statusColumn
     );
 
+    javafx.concurrent.Task<java.util.List<Coach>> loadCoachesTask = new javafx.concurrent.Task<>() {
+        @Override
+        protected java.util.List<Coach> call() {
+            if (approvedClub != null && approvedClub.getClubName() != null && !approvedClub.getClubName().trim().isEmpty()) {
+                return new CoachController().getCoachesByClub(approvedClub.getClubName());
+            } else {
+                return new CoachController().getCoaches();
+            }
+        }
+    };
+    loadCoachesTask.setOnSucceeded(e -> coachTable.getItems().setAll(loadCoachesTask.getValue()));
+    Thread loadCoachesThread = new Thread(loadCoachesTask, "load-coaches");
+    loadCoachesThread.setDaemon(true);
+    loadCoachesThread.start();
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// TABLE BOX
