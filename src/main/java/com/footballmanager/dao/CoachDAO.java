@@ -80,6 +80,25 @@ public class CoachDAO extends BaseDAO {
         return list;
     }
 
+    public List<Coach> findForClub(String clubId, String clubName) {
+        java.util.Map<String, Coach> unique = new java.util.LinkedHashMap<>();
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                    Coach coach = doc.toObject(Coach.class); normalizeCoach(coach, doc); unique.put(doc.getId(), coach);
+                }
+            }
+            if (clubName != null && !clubName.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubName", clubName).get().get().getDocuments()) {
+                    Coach coach = doc.toObject(Coach.class); normalizeCoach(coach, doc); unique.put(doc.getId(), coach);
+                }
+            }
+        } catch (Exception e) { logger.error("Error retrieving scoped club coaches", e); }
+        return new java.util.ArrayList<>(unique.values());
+    }
+
     public Coach getCoachById(String coachIdentifier) {
         if (coachIdentifier == null || coachIdentifier.trim().isEmpty()) return null;
         String query = coachIdentifier.trim();

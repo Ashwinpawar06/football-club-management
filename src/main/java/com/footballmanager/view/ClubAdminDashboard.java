@@ -8,6 +8,7 @@ import com.footballmanager.controller.AuthController;
 import com.footballmanager.controller.ClubController;
 import com.footballmanager.controller.CoachController;
 import com.footballmanager.controller.PlayerController;
+import com.footballmanager.controller.NotificationController;
 import com.footballmanager.model.Club;
 import com.footballmanager.model.Coach;
 import com.footballmanager.model.Playermodel;
@@ -22,6 +23,7 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -110,7 +112,7 @@ public class ClubAdminDashboard {
 
         String inactiveStyle =
                 "-fx-background-color:transparent;" +
-                "-fx-text-fill:#34343D;" +
+                "-fx-text-fill:#403D3A;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:12;" +
@@ -118,8 +120,8 @@ public class ClubAdminDashboard {
                 "-fx-cursor:hand;";
 
         String disabledStyle =
-                "-fx-background-color:#D7D3CE;" +
-                "-fx-text-fill:#34343D;" +
+                "-fx-background-color:#F0E5DB;" +
+                "-fx-text-fill:#8B817A;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:12;" +
@@ -133,7 +135,7 @@ public class ClubAdminDashboard {
             if (!button.isDisabled() && !active) {
                 button.setStyle(
                         "-fx-background-color:" + hoverColor + ";" +
-                        "-fx-text-fill:#252531;" +
+                        "-fx-text-fill:#6B5240;" +
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
@@ -201,9 +203,9 @@ public class ClubAdminDashboard {
         card.setMinHeight(145);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setStyle(
-                "-fx-background-color:white;" +
+                "-fx-background-color:#FFFDFC;" +
                 "-fx-background-radius:14;" +
-                "-fx-border-color:#E7E1DB;" +
+                "-fx-border-color:#EBDCCE;" +
                 "-fx-border-radius:14;"
         );
 
@@ -213,9 +215,9 @@ public class ClubAdminDashboard {
 
     private void styleSection(VBox box) {
         box.setStyle(
-                "-fx-background-color:white;" +
+                "-fx-background-color:#FFFDFC;" +
                 "-fx-background-radius:15;" +
-                "-fx-border-color:#E7E1DB;" +
+                "-fx-border-color:#EBDCCE;" +
                 "-fx-border-radius:15;"
         );
     }
@@ -254,7 +256,7 @@ public class ClubAdminDashboard {
         BorderPane root = new BorderPane();
 
         root.setStyle(
-                "-fx-background-color:#FAF8F5;"
+                "-fx-background-color:#FFF9F4;"
         );
 
         // =========================================================
@@ -275,14 +277,14 @@ public class ClubAdminDashboard {
         clubName.setStyle(
                 "-fx-font-size:19px;" +
                 "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
+                "-fx-text-fill:#2D303B;"
         );
 
         Label adminLabel = new Label("Admin Panel");
         adminLabel.setStyle(
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
-                "-fx-text-fill:#D97919;"
+                "-fx-text-fill:#E97808;"
         );
 
         VBox brandText = new VBox(2, clubName, adminLabel);
@@ -313,7 +315,7 @@ public class ClubAdminDashboard {
                 return;
             }
 
-            Login.loginStage.setScene(buildClubProfileScene(club));
+            com.footballmanager.util.NavigationManager.getInstance().navigate(buildClubProfileScene(club));
         });
 
         Button logoutButton = createSidebarButton("🚪", "Logout", false, "#F1DDD4");
@@ -336,7 +338,7 @@ public class ClubAdminDashboard {
 
             ClubRequest clubRequest = new ClubRequest();
             Scene requestScene = clubRequest.getClubRequestScene(callBackDashboard);
-            Login.loginStage.setScene(requestScene);
+            com.footballmanager.util.NavigationManager.getInstance().navigate(requestScene);
         });
 
         Region sidebarSpacer = new Region();
@@ -349,9 +351,9 @@ public class ClubAdminDashboard {
                 dashboardButton,
                 coachesButton,
                 playersButton,
-                clubRequestButton,
                 profileButton,
                 notificationsButton,
+                clubRequestButton,
                 sidebarSpacer,
                 logoutButton
         );
@@ -359,7 +361,7 @@ public class ClubAdminDashboard {
         leftPanel.setPrefWidth(300);
         leftPanel.setMinWidth(300);
         leftPanel.setPadding(new Insets(32, 18, 22, 18));
-        leftPanel.setStyle("-fx-background-color:#F3E9DF;");
+        leftPanel.setStyle("-fx-background-color:#FFF4EA;-fx-border-color:#ECDDD0;-fx-border-width:0 1 0 0;");
 
         root.setLeft(leftPanel);
 
@@ -373,6 +375,12 @@ public class ClubAdminDashboard {
                 "-fx-font-weight:bold;" +
                 "-fx-text-fill:#1E293B;"
         );
+
+        Region titleUnderline = new Region();
+        titleUnderline.setPrefHeight(4);
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        titleUnderline.setStyle("-fx-background-color:#E88720;-fx-background-radius:5;");
 
         Label subTitle = new Label("Manage members, teams, coaches, players and payments.");
         subTitle.setStyle(
@@ -492,6 +500,61 @@ public class ClubAdminDashboard {
         actionCol.setCellValueFactory(
                 new PropertyValueFactory<>("action")
         );
+
+        actionCol.setCellFactory(column -> new TableCell<>() {
+            private final Button approveButton = new Button("Approve");
+            private final Button rejectButton = new Button("Reject");
+            private final HBox actions = new HBox(6, approveButton, rejectButton);
+
+            {
+                actions.setAlignment(Pos.CENTER_LEFT);
+                approveButton.setStyle("-fx-background-color:#E97808;-fx-text-fill:white;-fx-font-size:11px;-fx-font-weight:bold;-fx-background-radius:8;-fx-cursor:hand;");
+                rejectButton.setStyle("-fx-background-color:#FFF4EA;-fx-text-fill:#B64D26;-fx-font-size:11px;-fx-font-weight:bold;-fx-background-radius:8;-fx-border-color:#EACDBB;-fx-border-radius:8;-fx-cursor:hand;");
+                approveButton.setOnAction(e -> updateRequest(true));
+                rejectButton.setOnAction(e -> updateRequest(false));
+            }
+
+            private void updateRequest(boolean approved) {
+                Playermodel player = getTableView().getItems().get(getIndex());
+                Club club = findApprovedClub();
+                if (player == null || club == null) return;
+                if (approved) {
+                    player.setClubName(club.getClubName());
+                    player.setRequestStatus("Approved");
+                    player.setStatus("Active");
+                    NotificationController.addNotification(NotificationController.createClubRequestApprovedNotification(
+                            player.getPlayer(),
+                            club.getClubName()
+                    ));
+                } else {
+                    player.setClubName("");
+                    player.setRequestStatus("Rejected");
+                    player.setStatus("Inactive");
+                    NotificationController.addNotification(NotificationController.createClubRequestRejectedNotification(
+                            player.getPlayer(),
+                            club.getClubName()
+                    ));
+                }
+                if (new PlayerController().updatePlayer(player)) {
+                    getTableView().getItems().remove(player);
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "Could not update the player request. Please try again.").showAndWait();
+                }
+            }
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
+                    setGraphic(null);
+                    return;
+                }
+                Playermodel player = getTableView().getItems().get(getIndex());
+                boolean pending = "Pending".equalsIgnoreCase(player.getRequestStatus())
+                        || "Pending".equalsIgnoreCase(player.getStatus());
+                setGraphic(pending ? actions : null);
+            }
+        });
 
         clubTable.getColumns().addAll(
                 playerCol,
@@ -776,6 +839,7 @@ public class ClubAdminDashboard {
                 new VBox(
                         20,
                         pageTitle,
+                        titleUnderline,
                         subTitle,
                         statsRow,
                         tableBox,
@@ -816,11 +880,11 @@ public class ClubAdminDashboard {
         scene =
                 new Scene(
                         root,
-                        Login.loginStage.getWidth(),
-                        Login.loginStage.getHeight()
+                        1440,
+                        850
                 );
 
-        Login.loginStage.setMaximized(true);
+        
 
         return scene;
     }
@@ -1050,77 +1114,77 @@ public class ClubAdminDashboard {
         brand.setAlignment(Pos.CENTER_LEFT);
 
         Button dashboardButton = createSidebarButton("▦", "Dashboard", false, "#EEE5DC");
-        dashboardButton.setOnAction(e -> Login.loginStage.setScene(getDashboardScene(
-                () -> Login.loginStage.setScene(Login.loginScene),
-                () -> Login.loginStage.setScene(Login.loginScene),
-                () -> Login.loginStage.setScene(Login.loginScene),
-                () -> Login.loginStage.setScene(Login.loginScene)
+        dashboardButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
         )));
 
         Button coachesButton = createSidebarButton("♧", "Coaches", false, "#EEE5DC");
-        coachesButton.setOnAction(e -> Login.loginStage.setScene(new Coaches().getCoachesScene(
-                () -> Login.loginStage.setScene(getDashboardScene(
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+        coachesButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Coaches().getCoachesScene(
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(new Coaches().getCoachesScene(
-                        () -> Login.loginStage.setScene(getDashboardScene(
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Coaches().getCoachesScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(new Players().getPlayersScene(
-                                () -> Login.loginStage.setScene(getDashboardScene(
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Players().getPlayersScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                                 )),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(new Players().getPlayersScene(
-                        () -> Login.loginStage.setScene(getDashboardScene(
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Players().getPlayersScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
         )));
 
         Button playersButton = createSidebarButton("⚽", "Players", false, "#EEE5DC");
-        playersButton.setOnAction(e -> Login.loginStage.setScene(new Players().getPlayersScene(
-                () -> Login.loginStage.setScene(getDashboardScene(
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+        playersButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Players().getPlayersScene(
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(new Coaches().getCoachesScene(
-                        () -> Login.loginStage.setScene(getDashboardScene(
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Coaches().getCoachesScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(Login.loginScene),
-                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
         )));
 
         Button clubRequestButton = createSidebarButton("📩", "Club Request", false, "#EEE5DC");
@@ -1128,54 +1192,54 @@ public class ClubAdminDashboard {
 
         Button profileButton = createSidebarButton("👤", "Profile", true, "#EEE5DC");
         profileButton.setDisable(false);
-        profileButton.setOnAction(e -> Login.loginStage.setScene(buildClubProfileScene(club)));
+        profileButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(buildClubProfileScene(club)));
 
         Button notificationsButton = createSidebarButton("♢", "Notifications", false, "#EEE5DC");
         notificationsButton.setDisable(false);
-        notificationsButton.setOnAction(e -> Login.loginStage.setScene(new ClubAdminNotifications().getNotificationsScene(
-                () -> Login.loginStage.setScene(getDashboardScene(
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+        notificationsButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubAdminNotifications().getClubAdminNotificationsScene(
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(new Coaches().getCoachesScene(
-                        () -> Login.loginStage.setScene(getDashboardScene(
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Coaches().getCoachesScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(new Players().getPlayersScene(
-                                () -> Login.loginStage.setScene(getDashboardScene(
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene),
-                                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Players().getPlayersScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                                 )),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(new Players().getPlayersScene(
-                        () -> Login.loginStage.setScene(getDashboardScene(
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene),
-                                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(new Players().getPlayersScene(
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                         )),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene),
-                        () -> Login.loginStage.setScene(Login.loginScene)
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene),
+                        () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
                 )),
-                () -> Login.loginStage.setScene(Login.loginScene)
+                () -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene)
         )));
 
         Button logoutButton = createSidebarButton("🚪", "Logout", false, "#F1DDD4");
-        logoutButton.setOnAction(e -> Login.loginStage.setScene(Login.loginScene));
+        logoutButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene));
 
         Region sidebarSpacer = new Region();
         VBox.setVgrow(sidebarSpacer, Priority.ALWAYS);
@@ -1187,9 +1251,9 @@ public class ClubAdminDashboard {
                 dashboardButton,
                 coachesButton,
                 playersButton,
-                clubRequestButton,
                 profileButton,
                 notificationsButton,
+                clubRequestButton,
                 sidebarSpacer,
                 logoutButton
         );
@@ -1203,10 +1267,17 @@ public class ClubAdminDashboard {
         Label pageTitle = new Label("Club Profile");
         pageTitle.setStyle("-fx-font-size:32px;-fx-font-weight:bold;-fx-text-fill:#252531;");
 
+        Region titleUnderline = new Region();
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setPrefHeight(4);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        titleUnderline.setStyle("-fx-background-color:#E57B16;-fx-background-radius:3;");
+
         Label subtitle = new Label("Approved club information");
         subtitle.setStyle("-fx-font-size:16px;-fx-text-fill:#5F5A57;");
 
-        VBox header = new VBox(5, pageTitle, subtitle);
+        VBox header = new VBox(8, pageTitle, titleUnderline, subtitle);
+        header.setFillWidth(true);
 
         Label clubName = new Label(club.getClubName() == null ? "N/A" : club.getClubName());
         clubName.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:#252531;");
@@ -1220,6 +1291,30 @@ public class ClubAdminDashboard {
                 "-fx-background-radius:20;" +
                 "-fx-padding:8 12 8 12;"
         );
+
+        String clubNameValue = club.getClubName() == null ? "" : club.getClubName();
+        List<com.footballmanager.model.Playermodel> clubPlayers = new PlayerController().getPlayersByClub(clubNameValue);
+        List<com.footballmanager.model.Coach> clubCoaches = new CoachController().getCoachesByClub(clubNameValue);
+        int playerCount = clubPlayers == null ? 0 : clubPlayers.size();
+        int coachCount = clubCoaches == null ? 0 : clubCoaches.size();
+        int teamCount = clubPlayers == null ? 0 : new java.util.HashSet<>(clubPlayers.stream()
+                .filter(p -> p != null && p.getTeam() != null && !p.getTeam().trim().isEmpty())
+                .map(p -> p.getTeam().trim())
+                .collect(java.util.stream.Collectors.toList())).size();
+
+        Label playersValue = new Label(String.valueOf(playerCount));
+        Label coachesValue = new Label(String.valueOf(coachCount));
+        Label teamsValue = new Label(String.valueOf(teamCount));
+
+        VBox playerSummary = createStatCard("⚽", "PLAYERS", playersValue, "#FDE68A", "#D97706");
+        VBox coachSummary = createStatCard("🧑‍🏫", "COACHES", coachesValue, "#EDE9FE", "#7C3AED");
+        VBox teamSummary = createStatCard("🏟", "TEAMS", teamsValue, "#DBEAFE", "#2563EB");
+
+        HBox statRow = new HBox(18, playerSummary, coachSummary, teamSummary);
+        statRow.setFillHeight(true);
+        HBox.setHgrow(playerSummary, Priority.ALWAYS);
+        HBox.setHgrow(coachSummary, Priority.ALWAYS);
+        HBox.setHgrow(teamSummary, Priority.ALWAYS);
 
         Label location = new Label("Location: " + (club.getLocation() == null ? "N/A" : club.getLocation()));
         Label admin = new Label("Admin: " + (club.getAdmin() == null ? "N/A" : club.getAdmin()));
@@ -1248,7 +1343,7 @@ public class ClubAdminDashboard {
                 "-fx-border-radius:15;"
         );
 
-        VBox content = new VBox(20, header, infoBox);
+        VBox content = new VBox(20, header, statRow, infoBox);
         content.setPadding(new Insets(25));
 
         ScrollPane scrollPane = new ScrollPane(content);
@@ -1256,6 +1351,6 @@ public class ClubAdminDashboard {
         scrollPane.setStyle("-fx-background-color:#FAF8F5;-fx-padding:0;");
 
         root.setCenter(scrollPane);
-        return new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+        return new Scene(root, 1440, 850);
     }
 }

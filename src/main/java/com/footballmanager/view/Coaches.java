@@ -200,7 +200,7 @@ public Scene getCoachesScene(
             new Alert(Alert.AlertType.INFORMATION, "This club has already been approved. The club request form is locked.").showAndWait();
             return;
         }
-        Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard));
+        com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard));
     });
 
     Button profileButton = createSidebarButton("👤", "Profile", false, "#EEE5DC");
@@ -211,7 +211,7 @@ public Scene getCoachesScene(
             new Alert(Alert.AlertType.WARNING, "Club profile is not available until the sports association approves the club request.").showAndWait();
             return;
         }
-        Login.loginStage.setScene(new ClubAdminDashboard().buildClubProfileScene(approvedClub));
+        com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubAdminDashboard().buildClubProfileScene(approvedClub));
     });
 
     Button logoutButton = createSidebarButton("🚪", "Logout", false, "#F1DDD4");
@@ -259,14 +259,16 @@ public Scene getCoachesScene(
     );
 
     Region titleUnderline = new Region();
-    titleUnderline.setPrefWidth(64);
-    titleUnderline.setPrefHeight(4);
+    titleUnderline.setMinWidth(0);
+    titleUnderline.setPrefHeight(5);
+    titleUnderline.setMaxWidth(Double.MAX_VALUE);
     titleUnderline.setStyle(
             "-fx-background-color:#E57B16;" +
-            "-fx-background-radius:3;"
+            "-fx-background-radius:4;"
     );
 
-    VBox titleBox = new VBox(7, pageTitle, titleUnderline);
+    VBox titleBox = new VBox(8, pageTitle, titleUnderline);
+    titleBox.setFillWidth(true);
 
     Label subtitle = new Label("Assign coaches to clubs and teams.");
     subtitle.setStyle(
@@ -275,6 +277,8 @@ public Scene getCoachesScene(
     );
 
     VBox heading = new VBox(8, titleBox, subtitle);
+    heading.setMaxWidth(Double.MAX_VALUE);
+    heading.setFillWidth(true);
 
     Label calendarIcon = new Label("▣");
     calendarIcon.setStyle(
@@ -328,6 +332,7 @@ public Scene getCoachesScene(
 
     HBox header = new HBox(20, heading, headerSpacer, headerRight);
     header.setAlignment(Pos.TOP_LEFT);
+    HBox.setHgrow(heading, Priority.ALWAYS);
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -603,6 +608,18 @@ public Scene getCoachesScene(
                         selectedCoach.setRequestStatus("Approved");
                         selectedCoach.setStatus("Active");
                         new CoachController().updateCoach(selectedCoach);
+                        com.footballmanager.controller.NotificationController.addNotification(
+                                com.footballmanager.controller.NotificationController.createCoachAssignedNotification(
+                                        selectedCoach.getCoach(),
+                                        approvedClub.getClubName()
+                                )
+                        );
+                        com.footballmanager.controller.NotificationController.addNotification(
+                                com.footballmanager.controller.NotificationController.createCoachRequestApprovedNotification(
+                                        selectedCoach.getCoach(),
+                                        approvedClub.getClubName()
+                                )
+                        );
                         coachTable.getItems().setAll(new CoachController().getCoachesByClub(approvedClub.getClubName()));
                 }
         });
@@ -618,6 +635,12 @@ public Scene getCoachesScene(
                         selectedCoach.setRequestStatus("Rejected");
                         selectedCoach.setStatus("Rejected");
                         new CoachController().updateCoach(selectedCoach);
+                        com.footballmanager.controller.NotificationController.addNotification(
+                                com.footballmanager.controller.NotificationController.createCoachRequestRejectedNotification(
+                                        selectedCoach.getCoach(),
+                                        approvedClub != null ? approvedClub.getClubName() : "Club"
+                                )
+                        );
                         coachTable.getItems().setAll(new CoachController().getCoachesByClub(approvedClub != null ? approvedClub.getClubName() : ""));
                 }
         });
@@ -748,11 +771,11 @@ public Scene getCoachesScene(
 
     Scene coachesScene = new Scene(
             root,
-            Login.loginStage.getWidth(),
-            Login.loginStage.getHeight()
+            1440,
+            850
     );
 
-    Login.loginStage.setMaximized(true);
+    
 
     scene = coachesScene;
 

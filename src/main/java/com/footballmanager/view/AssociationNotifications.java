@@ -1,5 +1,8 @@
 package com.footballmanager.view;
 
+import com.footballmanager.util.AssociationRoutes;
+import com.footballmanager.view.components.AssociationSidebar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -12,6 +15,13 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class AssociationNotifications extends Notifications {
+
+    @Override
+    protected java.util.List<com.footballmanager.model.NotificationItem> getFilteredNotifications() {
+        return com.footballmanager.controller.NotificationController.filterAssociationNotifications(
+                com.footballmanager.controller.NotificationController.getNotifications()
+        );
+    }
 
     @Override
     protected Button createSidebarButton(String icon, String text, boolean selected, String hoverColor) {
@@ -130,6 +140,8 @@ public class AssociationNotifications extends Notifications {
         leftPanel.setPadding(new Insets(32, 18, 22, 18));
         leftPanel.setStyle("-fx-background-color:#F3E9DF;");
 
-        return buildNotificationsScene(leftPanel, "Latest updates, alerts, and team notices for the association.");
+        return buildNotificationsScene(
+                AssociationSidebar.create(AssociationRoutes.NOTIFICATIONS),
+                "Latest updates, alerts, and team notices for the association.");
     }
 }

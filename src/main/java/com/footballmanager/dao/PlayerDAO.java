@@ -86,6 +86,25 @@ public class PlayerDAO extends BaseDAO {
         return list;
     }
 
+    public List<Playermodel> getPlayersForClub(String clubId, String clubName) {
+        java.util.Map<String, Playermodel> unique = new java.util.LinkedHashMap<>();
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                    Playermodel player = doc.toObject(Playermodel.class); normalizePlayer(player, doc); unique.put(doc.getId(), player);
+                }
+            }
+            if (clubName != null && !clubName.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubName", clubName).get().get().getDocuments()) {
+                    Playermodel player = doc.toObject(Playermodel.class); normalizePlayer(player, doc); unique.put(doc.getId(), player);
+                }
+            }
+        } catch (Exception e) { logger.error("Error retrieving scoped club players", e); }
+        return new java.util.ArrayList<>(unique.values());
+    }
+
     public List<Playermodel> getPlayersByTeam(String teamName) {
         List<Playermodel> list = new ArrayList<>();
         if (teamName == null || teamName.trim().isEmpty()) return list;

@@ -12,6 +12,10 @@ public class Playermodel {
      private String status;
      private String action;
     private String requestStatus;
+    private String membershipType;
+    private String membershipStartDate;
+    private String membershipEndDate;
+    private String membershipStatus;
 
     public Playermodel() {
     }
@@ -50,6 +54,14 @@ public class Playermodel {
 
       public String getRequestStatus() { return requestStatus; }
       public void setRequestStatus(String requestStatus) { this.requestStatus = requestStatus; }
+      public String getMembershipType() { return membershipType; }
+      public void setMembershipType(String membershipType) { this.membershipType = membershipType; }
+      public String getMembershipStartDate() { return membershipStartDate; }
+      public void setMembershipStartDate(String membershipStartDate) { this.membershipStartDate = membershipStartDate; }
+      public String getMembershipEndDate() { return membershipEndDate; }
+      public void setMembershipEndDate(String membershipEndDate) { this.membershipEndDate = membershipEndDate; }
+      public String getMembershipStatus() { return membershipStatus; }
+      public void setMembershipStatus(String membershipStatus) { this.membershipStatus = membershipStatus; }
 
      public String getPlayer() {
          return player;

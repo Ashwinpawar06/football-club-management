@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 public class Match {
 
     private int matchId;
+    private String clubId;
+    private String clubName;
     private int tournamentId;
     private String tournamentName;
     private int teamAId;
@@ -48,6 +50,11 @@ public class Match {
     public int getMatchId() {
         return matchId;
     }
+
+    public String getClubId() { return clubId; }
+    public void setClubId(String clubId) { this.clubId = clubId; }
+    public String getClubName() { return clubName; }
+    public void setClubName(String clubName) { this.clubName = clubName; }
 
     public void setMatchId(int matchId) {
         this.matchId = matchId;

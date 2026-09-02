@@ -200,7 +200,7 @@ public class CoachTournaments {
         performanceButton.setOnAction(e -> callBackPerformance.run());
         notificationsButton.setOnAction(e -> callBackNotifications.run());
         profileButton.setOnAction(e -> callBackProfile.run());
-        clubRequestButton.setOnAction(e -> Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard)));
+        clubRequestButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard)));
         logoutButton.setOnAction(e -> callBackLogin.run());
 
         Region sidebarSpacer = new Region();
@@ -274,19 +274,23 @@ public class CoachTournaments {
         pageTitle.setStyle("-fx-font-size:34px;-fx-font-weight:bold;-fx-text-fill:#252531;");
 
         Region titleUnderline = new Region();
-        titleUnderline.setPrefWidth(65);
+        titleUnderline.setMinWidth(0);
         titleUnderline.setPrefHeight(4);
-        titleUnderline.setMaxWidth(65);
+        titleUnderline.setPrefWidth(9999);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
         titleUnderline.setStyle("-fx-background-color:#D97919;-fx-background-radius:5;");
+        VBox.setVgrow(titleUnderline, Priority.ALWAYS);
 
         Label subtitle = new Label("View tournament details and track players from your team’s participating tournaments.");
         subtitle.setStyle("-fx-font-size:15px;-fx-text-fill:#6D6870;");
 
         VBox headerBox = new VBox(8, pageTitle, titleUnderline, subtitle);
+        headerBox.setFillWidth(true);
+        headerBox.setMaxWidth(Double.MAX_VALUE);
 
         long totalTournaments = visibleTournaments.size();
         long upcomingCount = visibleTournaments.stream()
-                .filter(t -> t.getStatus() != null && t.getStatus().toLowerCase().contains("upcoming"))
+                .filter(t -> Tournament.matchesStatus(t, "upcoming"))
                 .count();
         long activeTeams = visibleTournaments.stream()
                 .flatMap(t -> Arrays.stream(OptionalString(t.getTeams()).split(",")))
@@ -384,8 +388,8 @@ public class CoachTournaments {
         content.setPadding(new Insets(30, 30, 35, 30));
 
         root.setCenter(content);
-        scene = new Scene(root, 1920, 1080);
-        Login.loginStage.setMaximized(true);
+        scene = new Scene(root, 1440, 850);
+        
         return scene;
     }
 

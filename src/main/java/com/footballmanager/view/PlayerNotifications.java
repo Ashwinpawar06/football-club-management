@@ -82,8 +82,6 @@ public class PlayerNotifications extends Notifications {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color:#E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         );
@@ -93,8 +91,6 @@ public class PlayerNotifications extends Notifications {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color: #E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         ));
@@ -104,8 +100,6 @@ public class PlayerNotifications extends Notifications {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color:  #E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         ));

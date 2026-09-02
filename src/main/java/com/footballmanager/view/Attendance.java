@@ -198,7 +198,7 @@ public class Attendance {
         performanceButton.setOnAction(e -> callBackPerformance.run());
         notificationsButton.setOnAction(e -> callBackNotifications.run());
         profileButton.setOnAction(e -> callBackProfile.run());
-        clubRequestButton.setOnAction(e -> Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard)));
+        clubRequestButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard)));
         logoutButton.setOnAction(e -> callBackLogin.run());
 
         Region sidebarSpacer = new Region();
@@ -241,8 +241,17 @@ public class Attendance {
         Label subtitle = new Label("Track training presence and keep the team ready for every session.");
         subtitle.setStyle("-fx-font-size:14px;-fx-text-fill:#5F5C63;");
 
-        HBox topHeader = new HBox(12, pageTitle, new Region(), subtitle);
-        HBox.setHgrow(subtitle, Priority.ALWAYS);
+        Region titleUnderline = new Region();
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setPrefHeight(4);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        titleUnderline.setStyle("-fx-background-color:#E57B16;-fx-background-radius:3;");
+
+        VBox titleBox = new VBox(8, pageTitle, titleUnderline, subtitle);
+        titleBox.setFillWidth(true);
+
+        HBox topHeader = new HBox(12, titleBox, new Region());
+        HBox.setHgrow(titleBox, Priority.ALWAYS);
         topHeader.setAlignment(Pos.CENTER_LEFT);
 
         VBox summaryRow = new VBox(18);
@@ -399,10 +408,10 @@ public class Attendance {
 
         Scene attendanceScene = new Scene(
                 root,
-                Login.loginStage.getWidth(),
-                Login.loginStage.getHeight()
+                1440,
+                850
         );
-        Login.loginStage.setMaximized(true);
+        
         scene = attendanceScene;
         return scene;
     }

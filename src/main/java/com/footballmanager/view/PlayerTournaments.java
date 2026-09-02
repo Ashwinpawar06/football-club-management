@@ -78,6 +78,59 @@ public class PlayerTournaments {
         return button;
     }
 
+    private VBox createStatCard(String icon, String title, Label value, String iconBackground, String iconColor) {
+        Label iconLabel = new Label(icon);
+        iconLabel.setAlignment(Pos.CENTER);
+        iconLabel.setPrefSize(58, 58);
+        iconLabel.setStyle(
+                "-fx-background-color:" + iconBackground + ";" +
+                        "-fx-background-radius:30;" +
+                        "-fx-font-size:25px;" +
+                        "-fx-text-fill:" + iconColor + ";"
+        );
+
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle(
+                "-fx-text-fill:#50505A;" +
+                        "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;"
+        );
+
+        value.setStyle(
+                "-fx-font-size:29px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-text-fill:#252531;"
+        );
+
+        VBox textBox = new VBox(3, titleLabel, value);
+        textBox.setAlignment(Pos.CENTER_LEFT);
+
+        HBox top = new HBox(15, iconLabel, textBox);
+        top.setAlignment(Pos.CENTER_LEFT);
+
+        Region line = new Region();
+        line.setPrefHeight(3);
+        line.setMaxWidth(Double.MAX_VALUE);
+        line.setStyle(
+                "-fx-background-color:" + iconColor + ";" +
+                        "-fx-background-radius:4;"
+        );
+
+        VBox card = new VBox(13, top, line);
+        card.setPadding(new Insets(18, 18, 16, 18));
+        card.setMinHeight(145);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle(
+                "-fx-background-color:white;" +
+                        "-fx-background-radius:14;" +
+                        "-fx-border-color:#E7E1DB;" +
+                        "-fx-border-radius:14;"
+        );
+
+        HBox.setHgrow(card, Priority.ALWAYS);
+        return card;
+    }
+
     public Scene getTournamentScene(
             Runnable callBackDashboard,
             Runnable callBackMyPerformance,
@@ -124,8 +177,6 @@ public class PlayerTournaments {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color:#E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         );
@@ -135,8 +186,6 @@ public class PlayerTournaments {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color:#E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         ));
@@ -146,8 +195,6 @@ public class PlayerTournaments {
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:12;" +
-                        "-fx-border-color:#E7C7BF;" +
-                        "-fx-border-width:1;" +
                         "-fx-padding:0 18 0 20;" +
                         "-fx-cursor:hand;"
         ));
@@ -198,44 +245,27 @@ public class PlayerTournaments {
         pageTitle.setStyle("-fx-font-size:34px;-fx-font-weight:bold;-fx-text-fill:#252531;");
 
         Region titleUnderline = new Region();
-        titleUnderline.setPrefWidth(70);
         titleUnderline.setPrefHeight(4);
-        titleUnderline.setMaxWidth(70);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
         titleUnderline.setStyle("-fx-background-color:#D97706;-fx-background-radius:5;");
 
         Label subtitle = new Label("View the tournaments assigned to your team and upcoming schedule details.");
         subtitle.setStyle("-fx-text-fill:#64748B;-fx-font-size:15px;");
 
         VBox headerBox = new VBox(8, pageTitle, titleUnderline, subtitle);
+        headerBox.setFillWidth(true);
+        VBox.setVgrow(titleUnderline, Priority.ALWAYS);
 
-        Label totalTitle = new Label("TOTAL TOURNAMENTS");
-        totalTitle.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#7C6F6A;" );
         Label totalValue = new Label(String.valueOf(visibleTournaments.size()));
-        totalValue.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:#252531;");
-        VBox totalBox = new VBox(6, totalTitle, totalValue);
-        totalBox.setPadding(new Insets(18, 20, 18, 20));
-        totalBox.setPrefWidth(200);
-        totalBox.setStyle("-fx-background-color:#FFFFFF;-fx-background-radius:14;-fx-border-color:#E5DED6;-fx-border-radius:14;");
+        VBox totalBox = createStatCard("🏆", "TOTAL TOURNAMENTS", totalValue, "#FDECD9", "#D97919");
 
-        Label upcomingTitle = new Label("UPCOMING");
-        upcomingTitle.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#7C6F6A;" );
-        long upcomingCount = visibleTournaments.stream().filter(t -> t.getStatus() != null && t.getStatus().toLowerCase().contains("upcoming")).count();
+        long upcomingCount = visibleTournaments.stream().filter(t -> Tournament.matchesStatus(t, "upcoming")).count();
         Label upcomingValue = new Label(String.valueOf(upcomingCount));
-        upcomingValue.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:#252531;");
-        VBox upcomingBox = new VBox(6, upcomingTitle, upcomingValue);
-        upcomingBox.setPadding(new Insets(18, 20, 18, 20));
-        upcomingBox.setPrefWidth(200);
-        upcomingBox.setStyle("-fx-background-color:#FFFFFF;-fx-background-radius:14;-fx-border-color:#E5DED6;-fx-border-radius:14;");
+        VBox upcomingBox = createStatCard("⏳", "UPCOMING", upcomingValue, "#EAF3FF", "#3B82F6");
 
-        Label completedTitle = new Label("COMPLETED");
-        completedTitle.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#7C6F6A;" );
-        long completedCount = visibleTournaments.stream().filter(t -> t.getStatus() != null && t.getStatus().toLowerCase().contains("completed")).count();
+        long completedCount = visibleTournaments.stream().filter(t -> Tournament.matchesStatus(t, "completed")).count();
         Label completedValue = new Label(String.valueOf(completedCount));
-        completedValue.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:#252531;");
-        VBox completedBox = new VBox(6, completedTitle, completedValue);
-        completedBox.setPadding(new Insets(18, 20, 18, 20));
-        completedBox.setPrefWidth(200);
-        completedBox.setStyle("-fx-background-color:#FFFFFF;-fx-background-radius:14;-fx-border-color:#E5DED6;-fx-border-radius:14;");
+        VBox completedBox = createStatCard("✅", "COMPLETED", completedValue, "#EAF7EA", "#16A34A");
 
         HBox statsRow = new HBox(18, totalBox, upcomingBox, completedBox);
         HBox.setHgrow(totalBox, Priority.ALWAYS);
@@ -318,8 +348,8 @@ public class PlayerTournaments {
         root.setLeft(leftPanel);
         root.setCenter(content);
 
-        Scene scene = new Scene(root, 1920, 1080);
-        Login.loginStage.setMaximized(true);
+        Scene scene = new Scene(root, 1440, 850);
+        
         return scene;
     }
 

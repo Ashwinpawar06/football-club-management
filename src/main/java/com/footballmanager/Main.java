@@ -2,6 +2,7 @@ package com.footballmanager;
 
 import com.footballmanager.config.FirebaseConfig;
 import com.footballmanager.config.FirestoreSeeder;
+//import com.footballmanager.view.Login;
 import com.footballmanager.view.Login;
 
 import javafx.application.Application;

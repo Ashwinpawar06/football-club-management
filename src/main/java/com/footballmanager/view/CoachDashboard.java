@@ -236,7 +236,7 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackTour
                         new Alert(Alert.AlertType.INFORMATION, "Your club request is already approved, so the request button is locked.").showAndWait();
                         return;
                 }
-                Login.loginStage.setScene(buildClubRequestScene(
+                com.footballmanager.util.NavigationManager.getInstance().navigate(buildClubRequestScene(
                         callBackDashboard,
                         callBackTournament,
                         callBackPerformance,
@@ -276,6 +276,12 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackTour
                 "-fx-font-weight:bold;" +
                 "-fx-text-fill:#1E293B;"
         );
+
+        Region titleUnderline = new Region();
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setPrefHeight(4);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        titleUnderline.setStyle("-fx-background-color:#E57B16;-fx-background-radius:3;");
 
         Label subTitle = new Label("Overview of your team, training sessions, attendance and performance.");
         subTitle.setStyle(
@@ -385,15 +391,15 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackTour
 
         HBox lowerSection = new HBox(20, todayBox, quickBox);
 
-        VBox content = new VBox(20, pageTitle, subTitle, infoBar, statsRow, teamPlayersBox, lowerSection);
+        VBox content = new VBox(20, pageTitle, titleUnderline, subTitle, infoBar, statsRow, teamPlayersBox, lowerSection);
         content.setAlignment(Pos.TOP_LEFT);
         content.setPadding(new Insets(25));
         content.setStyle("-fx-background-color:#F8FAFC;");
 
         root.setCenter(content);
 
-        Scene dashboardScene = new Scene(root, 1920, 1080);
-        Login.loginStage.setMaximized(true);
+        Scene dashboardScene = new Scene(root, 1440, 850);
+        
         scene = dashboardScene;
 
         return scene;
@@ -414,7 +420,7 @@ private Scene buildClubRequestScene(
     backButton.setPrefWidth(130);
     backButton.setPrefHeight(42);
     backButton.setStyle("-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:14px;-fx-background-radius:8;");
-    backButton.setOnAction(e -> Login.loginStage.setScene(getDashboardScene(
+    backButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
             callBackDashboard,
             callBackTournament,
             callBackPerformance,
@@ -477,7 +483,7 @@ private Scene buildClubRequestScene(
                             )
                     );
                     new Alert(Alert.AlertType.INFORMATION, "Your club request has been sent to " + club.getClubName() + ".").showAndWait();
-                    Login.loginStage.setScene(getDashboardScene(
+                    com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
                             callBackDashboard,
                             callBackTournament,
                             callBackPerformance,
@@ -501,7 +507,7 @@ private Scene buildClubRequestScene(
     scrollPane.setStyle("-fx-background-color:#F8FAFC;");
 
     root.setCenter(scrollPane);
-    return new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+    return new Scene(root, 1440, 850);
 }
 
 private String valueOrUnavailable(String value) {

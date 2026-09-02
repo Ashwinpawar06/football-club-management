@@ -277,8 +277,6 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             "-fx-font-size:15px;" +
             "-fx-font-weight:bold;" +
             "-fx-background-radius:12;" +
-            "-fx-border-color:#E7C7BF;" +
-            "-fx-border-width:1;" +
             "-fx-padding:0 18 0 20;" +
             "-fx-cursor:hand;"
     );
@@ -288,8 +286,6 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             "-fx-font-size:15px;" +
             "-fx-font-weight:bold;" +
             "-fx-background-radius:12;" +
-            "-fx-border-color:#E7C7BF;" +
-            "-fx-border-width:1;" +
             "-fx-padding:0 18 0 20;" +
             "-fx-cursor:hand;"
     ));
@@ -299,8 +295,6 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             "-fx-font-size:15px;" +
             "-fx-font-weight:bold;" +
             "-fx-background-radius:12;" +
-            "-fx-border-color:#E7C7BF;" +
-            "-fx-border-width:1;" +
             "-fx-padding:0 18 0 20;" +
             "-fx-cursor:hand;"
     ));
@@ -380,18 +374,29 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
     pageTitle.setStyle("-fx-font-size:31px;-fx-font-weight:bold;-fx-text-fill:#252531;");
 
     Region titleUnderline = new Region();
-    titleUnderline.setPrefWidth(64);
     titleUnderline.setPrefHeight(4);
-    titleUnderline.setStyle("-fx-background-color:#E57B16;-fx-background-radius:3;");
+    titleUnderline.setMinWidth(0);
+    titleUnderline.setMaxWidth(Double.MAX_VALUE);
+    titleUnderline.setPrefWidth(9999);
+    titleUnderline.setStyle("-fx-background-color:#D97706;-fx-background-radius:5;");
 
-    VBox titleBox = new VBox(7, pageTitle, titleUnderline);
+    VBox titleBox = new VBox(10, pageTitle, titleUnderline);
+    titleBox.setFillWidth(true);
+    titleBox.setMinWidth(0);
+    titleBox.setMaxWidth(Double.MAX_VALUE);
+    titleBox.setPrefWidth(1000);
+    VBox.setVgrow(titleUnderline, Priority.ALWAYS);
 
     Label subtitle = new Label(
             "Welcome back, " + player.getName() + "! Here's your player overview."
     );
     subtitle.setStyle("-fx-font-size:14px;-fx-text-fill:#66636A;");
 
-    VBox heading = new VBox(8, titleBox, subtitle);
+    VBox heading = new VBox(10, titleBox, subtitle);
+    heading.setFillWidth(true);
+    heading.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(heading, Priority.ALWAYS);
+    HBox.setHgrow(titleBox, Priority.ALWAYS);
 
     Label calendarIcon = new Label("▣");
     calendarIcon.setStyle("-fx-font-size:22px;-fx-text-fill:#252531;");
@@ -416,12 +421,16 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
 
     HBox headerRight = new HBox(12, dateCard, notificationButton);
     headerRight.setAlignment(Pos.CENTER_RIGHT);
+    headerRight.setTranslateY(8);
 
     Region headerSpacer = new Region();
     HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
     HBox header = new HBox(20, heading, headerSpacer, headerRight);
     header.setAlignment(Pos.TOP_LEFT);
+    header.setMaxWidth(Double.MAX_VALUE);
+    header.setPrefWidth(Double.MAX_VALUE);
+    titleUnderline.prefWidthProperty().bind(header.widthProperty().subtract(headerRight.widthProperty()).subtract(58));
 
     Label welcomeTitle = new Label("Welcome, " + player.getName() + "!");
     welcomeTitle.setStyle("-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:#252531;");
@@ -439,7 +448,7 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             ? null
             : new PerformanceController().getPerformance(player.getName());
 
-    Label ratingValue = new Label(performance == null ? "0.0" : String.valueOf(performance.getRating()));
+    Label ratingValue = new Label(performance == null ? "0.00" : performance.getFormattedRating());
     ratingValue.setStyle("-fx-font-size:29px;-fx-font-weight:bold;-fx-text-fill:#252531;");
     VBox ratingBox = createStatCard("★", "RATING", ratingValue, "#FBE6D4", "#E97816");
 
@@ -516,6 +525,19 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// ATTENDANCE HISTORY
 
+    Label attendanceTitle = new Label("Attendance Overview");
+    attendanceTitle.setStyle("-fx-font-size:31px;-fx-font-weight:bold;-fx-text-fill:#252531;");
+
+    Region attendanceLine = new Region();
+    attendanceLine.setPrefWidth(64);
+    attendanceLine.setPrefHeight(4);
+    attendanceLine.setStyle("-fx-background-color:#E57B16;-fx-background-radius:3;");
+
+    VBox attendanceHeader = new VBox(7, attendanceTitle, attendanceLine);
+
+    Label attendanceSubtitle = new Label("Track your attendance history and keep up with every training session.");
+    attendanceSubtitle.setStyle("-fx-font-size:14px;-fx-text-fill:#66636A;");
+
     Label attendanceHistoryTitle = new Label("Attendance History");
     attendanceHistoryTitle.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#252531;");
 
@@ -536,7 +558,30 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             "December"
     );
     monthFilter.setValue("All Months");
-    monthFilter.setStyle("-fx-background-color:#FFFDF9;-fx-border-color:#E7E1DB;-fx-border-radius:8;-fx-background-radius:8;");
+    monthFilter.setPrefWidth(190);
+    monthFilter.setPrefHeight(46);
+    monthFilter.setStyle(
+            "-fx-background-color:#F7F3EF;" +
+            "-fx-border-color:#D6CDBF;" +
+            "-fx-border-width:1.3;" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:normal;" +
+            "-fx-text-fill:#2D2D2D;" +
+            "-fx-padding:0 12 0 12;"
+    );
+    monthFilter.setVisibleRowCount(12);
+    monthFilter.setOnShown(e -> monthFilter.setStyle(
+            "-fx-background-color:#F7F3EF;" +
+            "-fx-border-color:#C9BFAF;" +
+            "-fx-border-width:1.3;" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;" +
+            "-fx-font-size:15px;" +
+            "-fx-text-fill:#2D2D2D;" +
+            "-fx-padding:0 12 0 12;"
+    ));
 
     List<java.util.Map<String, String>> allAttendanceRecords = player.getName().equals("Player")
             ? java.util.Collections.emptyList()
@@ -622,13 +667,47 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
             summaryLabels.add(new Label("Present %: " + String.format("%.1f%%", presentPercent)));
             summaryLabels.add(new Label("Absent %: " + String.format("%.1f%%", absentPercent)));
 
-            for (Label summaryLabel : summaryLabels) {
-                summaryLabel.setStyle("-fx-background-color:#F8FAFC;-fx-border-color:#E2E8F0;-fx-border-width:1;-fx-background-radius:8;-fx-padding:10 12; -fx-font-size:14px;-fx-text-fill:#1E293B;");
+            for (int i = 0; i < summaryLabels.size(); i++) {
+                Label summaryLabel = summaryLabels.get(i);
+                String bgColor;
+                String borderColor;
+                String textColor = "#1F2937";
+
+                if (i == 0) {
+                    bgColor = "#E8F8EE";
+                    borderColor = "#7BCFA8";
+                } else if (i == 1) {
+                    bgColor = "#E8F0FF";
+                    borderColor = "#7DA7FF";
+                } else if (i == 2) {
+                    bgColor = "#FDECEC";
+                    borderColor = "#F29A9A";
+                } else if (i == 3) {
+                    bgColor = "#FFF3DD";
+                    borderColor = "#F5C76A";
+                } else if (i == 4) {
+                    bgColor = "#EAF7FF";
+                    borderColor = "#7CC9F5";
+                } else {
+                    bgColor = "#FCECEC";
+                    borderColor = "#E8A0A0";
+                }
+
+                summaryLabel.setStyle(
+                        "-fx-background-color:" + bgColor + ";" +
+                        "-fx-border-color:" + borderColor + ";" +
+                        "-fx-border-width:1.5;" +
+                        "-fx-background-radius:12;" +
+                        "-fx-padding:14 18;" +
+                        "-fx-font-size:15px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-text-fill:" + textColor + ";"
+                );
             }
 
-            HBox summaryRow = new HBox(12, summaryLabels.toArray(new Label[0]));
+            HBox summaryRow = new HBox(14, summaryLabels.toArray(new Label[0]));
             summaryRow.setAlignment(Pos.CENTER_LEFT);
-            summaryRow.setPadding(new Insets(12, 0, 0, 0));
+            summaryRow.setPadding(new Insets(16, 0, 0, 0));
             attendanceTable.add(summaryRow, 0, filteredRecords.size() + 2, 2, 1);
         }
     };
@@ -636,9 +715,42 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
     monthFilter.setOnAction(e -> refreshAttendanceTable.run());
     refreshAttendanceTable.run();
 
-    VBox attendanceBox = new VBox(12, attendanceHistoryTitle, monthFilter, attendanceTable);
-    attendanceBox.setPadding(new Insets(22));
-    styleSection(attendanceBox);
+    Label totalValue = new Label(String.valueOf(allAttendanceRecords.size()));
+    VBox totalCard = createStatCard("✓", "TOTAL", totalValue, "#DFF5E8", "#1C9C58");
+
+    Label presentValue = new Label(String.valueOf(allAttendanceRecords.stream().filter(record -> "Present".equalsIgnoreCase(valueOrDefault(record.get("status"), "").trim())).count()));
+    VBox presentCard = createStatCard("✅", "PRESENT", presentValue, "#DDEBFF", "#1D4ED8");
+
+    Label absentValue = new Label(String.valueOf(allAttendanceRecords.stream().filter(record -> "Absent".equalsIgnoreCase(valueOrDefault(record.get("status"), "").trim())).count()));
+    VBox absentCard = createStatCard("✕", "ABSENT", absentValue, "#FDE3E3", "#DC2626");
+
+    double attendancePercent = allAttendanceRecords.isEmpty() ? 0.0 : (allAttendanceRecords.stream().filter(record -> "Present".equalsIgnoreCase(valueOrDefault(record.get("status"), "").trim())).count() * 100.0) / allAttendanceRecords.size();
+    Label attendanceRateValue = new Label(String.format("%.1f%%", attendancePercent));
+    VBox attendanceRateCard = createStatCard("★", "ATTENDANCE", attendanceRateValue, "#FEE7C0", "#D97706");
+
+    HBox attendanceStats = new HBox(18, totalCard, presentCard, absentCard, attendanceRateCard);
+    attendanceStats.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(totalCard, Priority.ALWAYS);
+    HBox.setHgrow(presentCard, Priority.ALWAYS);
+    HBox.setHgrow(absentCard, Priority.ALWAYS);
+    HBox.setHgrow(attendanceRateCard, Priority.ALWAYS);
+    totalCard.setPrefHeight(130);
+    presentCard.setPrefHeight(130);
+    absentCard.setPrefHeight(130);
+    attendanceRateCard.setPrefHeight(130);
+
+    VBox monthBox = new VBox(8, monthFilter);
+    monthBox.setPadding(new Insets(0, 0, 4, 0));
+
+    VBox attendanceHistoryPanel = new VBox(16, attendanceHistoryTitle, monthBox, attendanceTable);
+    attendanceHistoryPanel.setPadding(new Insets(24));
+    attendanceHistoryPanel.setPrefHeight(420);
+    styleSection(attendanceHistoryPanel);
+
+    VBox attendanceBox = new VBox(22, attendanceHeader, attendanceSubtitle, attendanceStats, attendanceHistoryPanel);
+    attendanceBox.setPadding(new Insets(28));
+    attendanceBox.setAlignment(Pos.TOP_LEFT);
+    attendanceBox.setStyle("-fx-background-color:#F8F5F2;");
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// QUICK ACCESS
@@ -694,7 +806,7 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
         clubRequestButton.setOnMouseEntered(e -> clubRequestButton.setStyle("-fx-background-color:#D97919;-fx-text-fill:white;-fx-font-size:14px;-fx-font-weight:bold;-fx-background-radius:12;-fx-padding:0 18 0 18;-fx-cursor:hand;-fx-effect:dropshadow(gaussian, rgba(229,123,22,0.30), 12, 0.25, 0, 3);"));
         clubRequestButton.setOnMouseExited(e -> clubRequestButton.setStyle("-fx-background-color:#E57B16;-fx-text-fill:white;-fx-font-size:14px;-fx-font-weight:bold;-fx-background-radius:12;-fx-padding:0 18 0 18;-fx-cursor:hand;"));
         clubRequestButton.setOnAction(e -> {
-            Login.loginStage.setScene(buildClubRequestScene(
+            com.footballmanager.util.NavigationManager.getInstance().navigate(buildClubRequestScene(
                     callBackDashboard,
                     callBackMyPerformance,
                     callBackProfile,
@@ -777,9 +889,9 @@ public Scene getDashboardScene(Runnable callBackDashboard, Runnable callBackMyPe
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// MAIN SCENE
 
-    Scene dashboardScene = new Scene(root,1920,1080);
+    Scene dashboardScene = new Scene(root,1440,850);
 
-    Login.loginStage.setMaximized(true);
+    
 
     scene = dashboardScene;
 
@@ -803,7 +915,7 @@ private Scene buildClubRequestScene(
     backButton.setPrefHeight(42);
     backButton.setStyle("-fx-background-color:#1D4ED8;-fx-text-fill:white;-fx-font-size:14px;-fx-background-radius:8;");
     backButton.setOnAction(e -> {
-        Login.loginStage.setScene(getDashboardScene(
+        com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
                 callBackDashboard,
                 callBackMyPerformance,
                 callBackProfile,
@@ -863,13 +975,19 @@ private Scene buildClubRequestScene(
 
                 if (saved) {
                     com.footballmanager.controller.NotificationController.addNotification(
+                            com.footballmanager.controller.NotificationController.createClubRequestSentNotification(
+                                    currentPlayer.getPlayer(),
+                                    club.getClubName()
+                            )
+                    );
+                    com.footballmanager.controller.NotificationController.addNotification(
                             com.footballmanager.controller.NotificationController.createPlayerRequestReceivedNotification(
                                     currentPlayer.getPlayer(),
                                     club.getClubName()
                             )
                     );
                     new Alert(Alert.AlertType.INFORMATION, "Your request has been sent to " + club.getClubName() + ".").showAndWait();
-                    Login.loginStage.setScene(getDashboardScene(
+                    com.footballmanager.util.NavigationManager.getInstance().navigate(getDashboardScene(
                             callBackDashboard,
                             callBackMyPerformance,
                             callBackProfile,
@@ -894,7 +1012,7 @@ private Scene buildClubRequestScene(
     scrollPane.setStyle("-fx-background-color:#F8FAFC;");
 
     root.setCenter(scrollPane);
-    return new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+    return new Scene(root, 1440, 850);
 }
 
 private String valueOrDefault(String value, String fallback) {

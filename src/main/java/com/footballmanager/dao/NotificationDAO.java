@@ -50,6 +50,19 @@ public class NotificationDAO extends BaseDAO {
         return list;
     }
 
+    public List<NotificationItem> getNotificationItemsForClub(String clubId) {
+        List<NotificationItem> list = new ArrayList<>();
+        if (clubId == null || clubId.isBlank()) return list;
+        try {
+            for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                    .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                NotificationItem item = doc.toObject(NotificationItem.class);
+                if (item != null && item.getTitle() != null) list.add(0, item);
+            }
+        } catch (Exception e) { logger.error("Error fetching club-scoped notifications", e); }
+        return list;
+    }
+
     public List<Notification> findByUser(int userId) {
         List<Notification> list = new ArrayList<>();
         for (NotificationItem item : getNotificationItems()) {

@@ -78,6 +78,26 @@ public class PaymentDAO extends BaseDAO {
         return list;
     }
 
+    public List<Payment> findForClub(String clubId, String clubName) {
+        java.util.Map<String, Payment> unique = new java.util.LinkedHashMap<>();
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) unique.put(doc.getId(), mapPayment(doc));
+                try {
+                    int numericId = Integer.parseInt(clubId);
+                    for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                            .whereEqualTo("clubId", numericId).get().get().getDocuments()) unique.put(doc.getId(), mapPayment(doc));
+                } catch (NumberFormatException ignored) { }
+            }
+            if (clubName != null && !clubName.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubName", clubName).get().get().getDocuments()) unique.put(doc.getId(), mapPayment(doc));
+            }
+        } catch (Exception e) { logger.error("Error retrieving scoped club payments", e); }
+        return new java.util.ArrayList<>(unique.values());
+    }
+
     public List<Payment> findAll() {
         List<Payment> list = new ArrayList<>();
         try {
@@ -113,6 +133,8 @@ public class PaymentDAO extends BaseDAO {
         Payment p = new Payment();
         p.setPlayerName(doc.getString("playerName"));
         p.setClubName(doc.getString("clubName"));
+        Number clubId = (Number) doc.get("clubId");
+        if (clubId != null) p.setClubId(clubId.intValue());
         p.setFeeType(doc.getString("feeType"));
         p.setStatus(doc.getString("status") != null ? doc.getString("status") : "PAID");
         p.setPaymentMode(doc.getString("paymentMode"));

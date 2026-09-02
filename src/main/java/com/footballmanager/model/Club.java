@@ -19,6 +19,14 @@ public class Club {
     private String location;
     private String status;
     private String action;
+    private String affiliationStatus;
+    private String renewalDate;
+    private String groundName;
+    private String groundAddress;
+    private String city;
+    private int groundCapacity;
+    private String adminUserId;
+    private String createdAt;
 
     public Club() {
         this.status = "APPROVED";
@@ -170,6 +178,23 @@ public class Club {
     public void setAction(String action) {
         this.action = action;
     }
+
+    public String getAffiliationStatus() { return affiliationStatus; }
+    public void setAffiliationStatus(String affiliationStatus) { this.affiliationStatus = affiliationStatus; }
+    public String getRenewalDate() { return renewalDate; }
+    public void setRenewalDate(String renewalDate) { this.renewalDate = renewalDate; }
+    public String getGroundName() { return groundName; }
+    public void setGroundName(String groundName) { this.groundName = groundName; }
+    public String getGroundAddress() { return groundAddress; }
+    public void setGroundAddress(String groundAddress) { this.groundAddress = groundAddress; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public int getGroundCapacity() { return groundCapacity; }
+    public void setGroundCapacity(int groundCapacity) { this.groundCapacity = groundCapacity; }
+    public String getAdminUserId() { return adminUserId; }
+    public void setAdminUserId(String adminUserId) { this.adminUserId = adminUserId; }
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
     @Override
     public String toString() {

@@ -223,7 +223,7 @@ public class Performance {
         performanceButton.setOnAction(e -> callBackPerformance.run());
         notificationsButton.setOnAction(e -> callBackNotifications.run());
         profileButton.setOnAction(e -> callBackProfile.run());
-        clubRequestButton.setOnAction(e -> Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard)));
+        clubRequestButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard)));
         logoutButton.setOnAction(e -> callBackLogin.run());
 
         Region sidebarSpacer = new Region();
@@ -1001,12 +1001,12 @@ public class Performance {
         Scene performanceScene =
                 new Scene(
                         root,
-                        1920,
-                        1080
+                        1440,
+                        850
                 );
 
 
-        Login.loginStage.setMaximized(true);
+        
 
         scene = performanceScene;
 

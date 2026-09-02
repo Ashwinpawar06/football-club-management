@@ -355,7 +355,7 @@ public class ClubRequest {
         root.setPrefWidth(Login.loginStage.getWidth());
         root.setPrefHeight(Login.loginStage.getHeight());
 
-        scene = new Scene(root, Login.loginStage.getWidth(), Login.loginStage.getHeight());
+        scene = new Scene(root, 1440, 850);
         return scene;
     }
 }

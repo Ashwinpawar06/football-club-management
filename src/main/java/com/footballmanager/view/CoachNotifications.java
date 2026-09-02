@@ -72,7 +72,7 @@ public class CoachNotifications extends Notifications {
         tournamentButton.setOnAction(e -> callBackTournament.run());
         performanceButton.setOnAction(e -> callBackPerformance.run());
         profileButton.setOnAction(e -> callBackProfile.run());
-        clubRequestButton.setOnAction(e -> Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard)));
+        clubRequestButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard)));
         notificationsButton.setDisable(false);
 
         Region sidebarSpacer = new Region();

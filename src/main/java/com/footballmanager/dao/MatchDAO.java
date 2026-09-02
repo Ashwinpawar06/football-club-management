@@ -62,6 +62,29 @@ public class MatchDAO extends BaseDAO {
         return list;
     }
 
+    /** Server-scoped match lookup for the authenticated club and its teams. */
+    public List<Match> findForClub(String clubId, List<String> teamNames) {
+        java.util.Map<String, Match> unique = new java.util.LinkedHashMap<>();
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                    Match match = doc.toObject(Match.class); normalizeMatch(match, doc); unique.put(doc.getId(), match);
+                }
+            }
+            if (teamNames != null) for (String team : teamNames) {
+                if (team == null || team.isBlank()) continue;
+                for (String field : List.of("teamAName", "teamBName", "teamA", "teamB")) {
+                    for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                            .whereEqualTo(field, team).get().get().getDocuments()) {
+                        Match match = doc.toObject(Match.class); normalizeMatch(match, doc); unique.put(doc.getId(), match);
+                    }
+                }
+            }
+        } catch (Exception e) { logger.error("Error retrieving club-scoped matches", e); }
+        return new java.util.ArrayList<>(unique.values());
+    }
+
     public Match findById(int matchId) {
         String query = String.valueOf(matchId);
         try {

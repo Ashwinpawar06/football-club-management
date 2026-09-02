@@ -32,6 +32,12 @@ public class Notifications {
         return createSidebarButton(icon, text, selected, "#EEE5DC");
     }
 
+    protected List<com.footballmanager.model.NotificationItem> getFilteredNotifications() {
+        return com.footballmanager.controller.NotificationController.filterPlayerNotifications(
+                com.footballmanager.controller.NotificationController.getNotifications()
+        );
+    }
+
     protected Button createSidebarButton(String icon, String text, String baseColor, String hoverColor) {
         Button button = new Button(icon + "   " + text);
         button.setPrefWidth(265);
@@ -575,18 +581,19 @@ public class Notifications {
         pageTitle.setStyle("-fx-font-size:34px;-fx-font-weight:bold;-fx-text-fill:" + TEXT_DARK + ";");
 
         Region titleUnderline = new Region();
-        titleUnderline.setPrefWidth(72);
         titleUnderline.setPrefHeight(4);
-        titleUnderline.setMaxWidth(72);
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(titleUnderline, Priority.ALWAYS);
         titleUnderline.setStyle("-fx-background-color:" + ORANGE + ";-fx-background-radius:5;");
 
         Label subtitle = new Label(subtitleText);
         subtitle.setStyle("-fx-font-size:15px;-fx-text-fill:" + TEXT_GRAY + ";");
 
         VBox headerBox = new VBox(8, pageTitle, titleUnderline, subtitle);
+        headerBox.setFillWidth(true);
 
-        List<com.footballmanager.model.NotificationItem> notificationItems =
-                com.footballmanager.controller.NotificationController.getNotifications();
+        List<com.footballmanager.model.NotificationItem> notificationItems = getFilteredNotifications();
 
         Label totalTitle = new Label("TOTAL");
         totalTitle.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:" + TEXT_GRAY + ";");
@@ -646,10 +653,10 @@ public class Notifications {
         scrollPane.setStyle("-fx-background-color:" + BG_COLOR + ";");
 
         root.setCenter(scrollPane);
-        return new Scene(root, 1920, 1080);
+        return new Scene(root, 1440, 850);
     }
 
-    private VBox createStatBox(String icon, Label title, Label value, String accentColor, String iconBgColor) {
+    protected VBox createStatBox(String icon, Label title, Label value, String accentColor, String iconBgColor) {
         Label iconLabel = new Label(icon);
         iconLabel.setPrefSize(44, 44);
         iconLabel.setAlignment(Pos.CENTER);

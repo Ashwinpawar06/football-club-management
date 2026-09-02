@@ -7,6 +7,8 @@ public class NotificationItem {
     private String type;
     private String time;
     private String accentColor;
+    private String clubId;
+    private String targetRole;
 
     public NotificationItem() {
     }
@@ -58,4 +60,8 @@ public class NotificationItem {
     public void setAccentColor(String accentColor) {
         this.accentColor = accentColor;
     }
+    public String getClubId() { return clubId; }
+    public void setClubId(String clubId) { this.clubId = clubId; }
+    public String getTargetRole() { return targetRole; }
+    public void setTargetRole(String targetRole) { this.targetRole = targetRole; }
 }

@@ -9,7 +9,9 @@ import org.json.JSONObject;
 
 public class AuthController {
 
-    private String API_KEY = "AIzaSyC9ToDU3O0j3FiIkBMOw8jdL2_QNrDVnb0";
+    private static final String API_KEY = System.getenv().getOrDefault(
+            "FIREBASE_WEB_API_KEY",
+            "AIzaSyC9ToDU3O0j3FiIkBMOw8jdL2_QNrDVnb0");
 
     private static String idToken;
     private static String localId;
@@ -40,9 +42,6 @@ public class AuthController {
             HttpResponse<String> response = client.send(
                     request,
                     HttpResponse.BodyHandlers.ofString());
-
-            System.out.println(response.statusCode());
-            System.out.println(response.body());
 
             if (response.statusCode() == 200) {
                 JSONObject result = new JSONObject(response.body());
@@ -88,9 +87,6 @@ public class AuthController {
             HttpResponse<String> response = client.send(
                     request,
                     HttpResponse.BodyHandlers.ofString());
-
-            System.out.println(response.statusCode());
-            System.out.println(response.body());
 
             if (response.statusCode() == 200) {
                 JSONObject result = new JSONObject(response.body());

@@ -4,11 +4,14 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONObject;
 
 public class FirestoreController {
 
-    private String PROJECT_ID =
+    private static final String PROJECT_ID =
             "football-club-management-d22f6";
 ///////////////////////////////////////////////
 /// SAVE USER
@@ -75,16 +78,6 @@ public class FirestoreController {
                                     .ofString()
                     );
 
-            System.out.println(
-                    "Firestore Save Status: "
-                            + response.statusCode()
-            );
-
-            System.out.println(
-                    "Firestore Save Response: "
-                            + response.body()
-            );
-
             if (response.statusCode() == 200) {
 
                 return true;
@@ -103,6 +96,18 @@ public class FirestoreController {
     public String getUserRole(
             String localId,
             String idToken) {
+
+        Map<String, String> profile = getUserProfile(localId, idToken);
+        return profile.get("role");
+    }
+
+    public Map<String, String> getUserProfile(
+            String localId,
+            String idToken) {
+
+        if (localId == null || localId.isBlank() || idToken == null || idToken.isBlank()) {
+            return Collections.emptyMap();
+        }
 
         try {
 
@@ -133,49 +138,49 @@ public class FirestoreController {
                                     .ofString()
                     );
 
-            System.out.println(
-                    "Firestore Get Status: "
-                            + response.statusCode()
-            );
-
-            System.out.println(
-                    "Firestore Get Response: "
-                            + response.body()
-            );
-
             if (response.statusCode() == 200) {
                 JSONObject result = new JSONObject(response.body());
                 if (!result.has("fields") || result.isNull("fields")) {
-                    return "USER_PROFILE_NOT_FOUND";
+                    return Collections.emptyMap();
                 }
 
                 JSONObject fields = result.getJSONObject("fields");
-                if (!fields.has("role") || fields.isNull("role")) {
-                    return "USER_PROFILE_NOT_FOUND";
+                Map<String, String> profile = new HashMap<>();
+                for (String field : new String[] {"name", "email", "role", "clubId", "playerId", "coachId"}) {
+                    String value = readFirestoreString(fields, field);
+                    if (value != null) {
+                        profile.put(field, value);
+                    }
                 }
-
-                JSONObject roleField = fields.getJSONObject("role");
-                if (roleField.has("stringValue") && !roleField.isNull("stringValue")) {
-                    return roleField.getString("stringValue");
-                }
-
-                return "USER_PROFILE_NOT_FOUND";
+                return profile;
             }
 
             if (response.statusCode() == 404) {
-                return "USER_PROFILE_NOT_FOUND";
+                return Collections.emptyMap();
             }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        return null;
+        return Collections.emptyMap();
     }
 
-    public Object collection(String string) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'collection'");
+    private String readFirestoreString(JSONObject fields, String fieldName) {
+        if (!fields.has(fieldName) || fields.isNull(fieldName)) {
+            return null;
+        }
+        JSONObject value = fields.optJSONObject(fieldName);
+        if (value == null) {
+            return null;
+        }
+        if (value.has("stringValue")) {
+            return value.optString("stringValue", null);
+        }
+        if (value.has("integerValue")) {
+            return value.optString("integerValue", null);
+        }
+        return null;
     }
 }
 

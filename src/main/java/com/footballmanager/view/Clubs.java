@@ -1,199 +1,57 @@
 package com.footballmanager.view;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.Optional;
 
-import com.footballmanager.controller.ClubController;
 import com.footballmanager.model.Club;
+import com.footballmanager.service.ClubService;
+import com.footballmanager.util.NavigationManager;
+import com.footballmanager.view.components.LoadingOverlay;
+import com.footballmanager.view.components.AssociationSidebar;
+import com.footballmanager.view.components.StatusBadge;
+import com.footballmanager.util.AssociationRoutes;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/** Association club management with Firestore persistence and affiliation controls. */
 public class Clubs {
 
-    // =========================================================
-    // SIDEBAR BUTTON
-    // =========================================================
-
-    private Button createSidebarButton(
-            String icon,
-            String text,
-            boolean active,
-            String hoverColor) {
-
-        Button button = new Button(icon + "   " + text);
-
-        button.setPrefWidth(265);
-        button.setMinWidth(265);
-        button.setPrefHeight(56);
-        button.setAlignment(Pos.CENTER_LEFT);
-        button.setContentDisplay(ContentDisplay.LEFT);
-
-        button.setStyle(
-                "-fx-background-color:" + (active ? "#252531" : "transparent") + ";" +
-                "-fx-text-fill:" + (active ? "white" : "#34343D") + ";" +
-                "-fx-font-size:15px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:12;" +
-                "-fx-padding:0 18 0 20;" +
-                "-fx-cursor:hand;"
-        );
-
-        button.setOnMouseEntered(e -> {
-            if (!active) {
-                button.setStyle(
-                        "-fx-background-color:" + hoverColor + ";" +
-                        "-fx-text-fill:#252531;" +
-                        "-fx-font-size:15px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-background-radius:12;" +
-                        "-fx-padding:0 18 0 20;" +
-                        "-fx-cursor:hand;"
-                );
-            }
-        });
-
-        button.setOnMouseExited(e -> {
-            if (!active) {
-                button.setStyle(
-                        "-fx-background-color:transparent;" +
-                        "-fx-text-fill:#34343D;" +
-                        "-fx-font-size:15px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-background-radius:12;" +
-                        "-fx-padding:0 18 0 20;" +
-                        "-fx-cursor:hand;"
-                );
-            }
-        });
-
-        return button;
-    }
-
-    private Scene scene;
-
-    private final ClubController clubController =
-            new ClubController();
-
-    // =========================================================
-    // STAT CARD
-    // =========================================================
-
-    private VBox createStatBox(
-            String icon,
-            String title,
-            Label value,
-            String iconBackground,
-            String accentColor) {
-
-        Label iconLabel = new Label(icon);
-
-        iconLabel.setPrefSize(54, 54);
-        iconLabel.setAlignment(Pos.CENTER);
-
-        iconLabel.setStyle(
-                "-fx-background-color:" + iconBackground + ";" +
-                "-fx-background-radius:28;" +
-                "-fx-font-size:22px;" +
-                "-fx-text-fill:" + accentColor + ";"
-        );
-
-        Label titleLabel = new Label(title);
-
-        titleLabel.setStyle(
-                "-fx-text-fill:#5F5C63;" +
-                "-fx-font-size:12px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        value.setStyle(
-                "-fx-font-size:29px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
-        );
-
-        VBox textBox = new VBox(
-                3,
-                titleLabel,
-                value
-        );
-
-        textBox.setAlignment(Pos.CENTER_LEFT);
-
-        HBox top = new HBox(
-                13,
-                iconLabel,
-                textBox
-        );
-
-        top.setAlignment(Pos.CENTER_LEFT);
-
-        Region accentLine = new Region();
-
-        accentLine.setPrefHeight(3);
-        accentLine.setMaxWidth(Double.MAX_VALUE);
-
-        accentLine.setStyle(
-                "-fx-background-color:" + accentColor + ";" +
-                "-fx-background-radius:4;"
-        );
-
-        VBox box = new VBox(
-                13,
-                top,
-                accentLine
-        );
-
-        box.setMinHeight(135);
-        box.setMaxWidth(Double.MAX_VALUE);
-
-        box.setPadding(
-                new Insets(17, 18, 15, 18)
-        );
-
-        box.setStyle(
-                "-fx-background-color:white;" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:#E7E1DB;" +
-                "-fx-border-radius:14;"
-        );
-
-        HBox.setHgrow(box, Priority.ALWAYS);
-
-        return box;
-    }
-
-    // =========================================================
-    // SECTION STYLE
-    // =========================================================
-
-    private void styleSection(VBox box) {
-
-        box.setStyle(
-                "-fx-background-color:white;" +
-                "-fx-background-radius:15;" +
-                "-fx-border-color:#E7E1DB;" +
-                "-fx-border-radius:15;"
-        );
-    }
-
-    // =========================================================
-    // CLUBS SCENE
-    // =========================================================
+    private final ClubService clubService = new ClubService();
+    private final ObservableList<Club> clubs = FXCollections.observableArrayList();
+    private final LoadingOverlay loader = new LoadingOverlay("Loading clubs…");
+    private final Label totalValue = new Label("0");
+    private final Label activeValue = new Label("0");
+    private final Label pendingValue = new Label("0");
+    private final Label suspendedValue = new Label("0");
 
     public Scene getClubsScene(
             Runnable callBackDashboard,
@@ -201,953 +59,316 @@ public class Clubs {
             Runnable callBackNotifications,
             Runnable callBackLogin) {
 
-        // =========================================================
-        // ROOT
-        // =========================================================
-
-        BorderPane root = new BorderPane();
-
-        root.setStyle(
-                "-fx-background-color:#FAF8F5;"
-        );
-
-        // =========================================================
-        // LEFT SIDEBAR
-        // =========================================================
-
-        Label logoIcon = new Label("⚽");
-
-        logoIcon.setPrefSize(58, 58);
-        logoIcon.setAlignment(Pos.CENTER);
-
-        logoIcon.setStyle(
-                "-fx-background-color:#252531;" +
-                "-fx-background-radius:30;" +
-                "-fx-font-size:25px;" +
-                "-fx-text-fill:white;"
-        );
-
-        Label associationName =
-                new Label("Sports Association");
-
-        associationName.setStyle(
-                "-fx-font-size:19px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
-        );
-
-        Label adminPanel =
-                new Label("Admin Panel");
-
-        adminPanel.setStyle(
-                "-fx-font-size:15px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#D97919;"
-        );
-
-        VBox brandText = new VBox(
-                2,
-                associationName,
-                adminPanel
-        );
-
-        brandText.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        HBox brand = new HBox(
-                12,
-                logoIcon,
-                brandText
-        );
-
-        brand.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Button dashboardButton =
-                createSidebarButton(
-                        "▦",
-                        "Dashboard",
-                        false,
-                        "#EEE5DC"
-                );
-
-        Button clubsButton =
-                createSidebarButton(
-                        "♧",
-                        "Clubs",
-                        true,
-                        "#EEE5DC"
-                );
-
-        Button tournamentsButton =
-                createSidebarButton(
-                        "🏆",
-                        "Tournaments",
-                        false,
-                        "#EEE5DC"
-                );
-
-        Button notificationsButton =
-                createSidebarButton(
-                        "♢",
-                        "Notifications",
-                        false,
-                        "#EEE5DC"
-                );
-
-        Button logoutButton =
-                createSidebarButton(
-                        "🚪",
-                        "Logout",
-                        false,
-                        "#F1DDD4"
-                );
-
-        // =========================================================
-        // NAVIGATION - FUNCTIONALITY UNCHANGED
-        // =========================================================
-
-        dashboardButton.setOnAction(e ->
-                callBackDashboard.run()
-        );
-
-        tournamentsButton.setOnAction(e ->
-                callBackTournaments.run()
-        );
-
-        notificationsButton.setOnAction(e ->
-                callBackNotifications.run()
-        );
-
-        logoutButton.setOnAction(e ->
-                callBackLogin.run()
-        );
-
-        Region sidebarSpacer = new Region();
-
-        VBox.setVgrow(
-                sidebarSpacer,
-                Priority.ALWAYS
-        );
-
-        VBox leftPanel = new VBox(
-                15,
-                brand,
-                new Region(),
-                dashboardButton,
-                clubsButton,
-                tournamentsButton,
-                notificationsButton,
-                sidebarSpacer,
-                logoutButton
-        );
-
-        leftPanel.setPrefWidth(300);
-        leftPanel.setMinWidth(300);
-
-        leftPanel.setPadding(
-                new Insets(32, 18, 22, 18)
-        );
-
-        leftPanel.setStyle(
-                "-fx-background-color:#F3E9DF;"
-        );
-
-        root.setLeft(leftPanel);
-
-        // =========================================================
-        // PAGE HEADER
-        // =========================================================
-
-        Label pageTitle =
-                new Label("Club Approvals");
-
-        pageTitle.setStyle(
-                "-fx-font-size:31px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
-        );
-
-        Region titleLine = new Region();
-
-        titleLine.setPrefWidth(64);
-        titleLine.setPrefHeight(4);
-
-        titleLine.setStyle(
-                "-fx-background-color:#E57B16;" +
-                "-fx-background-radius:3;"
-        );
-
-        VBox titleGroup = new VBox(
-                7,
-                pageTitle,
-                titleLine
-        );
-
-        Label subtitle =
-                new Label(
-                        "Review and manage club registration requests."
-                );
-
-        subtitle.setStyle(
-                "-fx-font-size:14px;" +
-                "-fx-text-fill:#66636A;"
-        );
-
-        VBox heading = new VBox(
-                8,
-                titleGroup,
-                subtitle
-        );
-
-        // =========================================================
-        // STAT CARDS
-        // =========================================================
-
-        Label totalValue =
-                new Label("0");
-
-        VBox totalBox =
-                createStatBox(
-                        "♧",
-                        "TOTAL CLUBS",
-                        totalValue,
-                        "#FBE6D4",
-                        "#E97816"
-                );
-
-        Label pendingValue =
-                new Label("0");
-
-        VBox pendingBox =
-                createStatBox(
-                        "▤",
-                        "PENDING",
-                        pendingValue,
-                        "#F8E8D2",
-                        "#D97919"
-                );
-
-        Label approvedValue =
-                new Label("0");
-
-        VBox approvedBox =
-                createStatBox(
-                        "✓",
-                        "APPROVED",
-                        approvedValue,
-                        "#E2EFE5",
-                        "#287C4C"
-                );
-
-        Label rejectedValue =
-                new Label("0");
-
-        VBox rejectedBox =
-                createStatBox(
-                        "×",
-                        "REJECTED",
-                        rejectedValue,
-                        "#F3DDE1",
-                        "#A23852"
-                );
-
-        HBox statsRow = new HBox(
-                18,
-                totalBox,
-                pendingBox,
-                approvedBox,
-                rejectedBox
-        );
-
-        statsRow.setFillHeight(true);
-
-        // =========================================================
-        // TABLE HEADER
-        // =========================================================
-
-        Label tableIcon =
-                new Label("▤");
-
-        tableIcon.setPrefSize(45, 45);
-        tableIcon.setAlignment(Pos.CENTER);
-
-        tableIcon.setStyle(
-                "-fx-background-color:#EAE1F5;" +
-                "-fx-background-radius:23;" +
-                "-fx-font-size:20px;" +
-                "-fx-text-fill:#65419A;"
-        );
-
-        Label tableTitle =
-                new Label(
-                        "Club Registration Requests"
-                );
-
-        tableTitle.setStyle(
-                "-fx-font-size:19px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
-        );
-
-        Label tableSubtitle =
-                new Label(
-                        "Select a club to approve or reject the request."
-                );
-
-        tableSubtitle.setStyle(
-                "-fx-font-size:13px;" +
-                "-fx-text-fill:#77737A;"
-        );
-
-        VBox tableHeadingText = new VBox(
-                3,
-                tableTitle,
-                tableSubtitle
-        );
-
-        HBox tableHeading = new HBox(
-                12,
-                tableIcon,
-                tableHeadingText
-        );
-
-        tableHeading.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        // =========================================================
-        // TABLE
-        // =========================================================
-
-        TableView<Club> clubTable =
-                new TableView<>();
-
-        clubTable.setPrefHeight(390);
-        clubTable.setMinHeight(300);
-
-        clubTable.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
-        );
-
-        clubTable.setStyle(
-                "-fx-background-color:white;" +
-                "-fx-border-color:#E7E1DB;" +
-                "-fx-border-width:1;" +
-                "-fx-background-radius:10;" +
-                "-fx-border-radius:10;" +
-                "-fx-font-size:13px;"
-        );
-
-        // =========================================================
-        // COLUMNS - SAME PROPERTY BINDINGS
-        // =========================================================
-
-        TableColumn<Club, String> clubColumn =
-                new TableColumn<>("CLUB");
-
-        TableColumn<Club, String> locationColumn =
-                new TableColumn<>("LOCATION");
-
-        TableColumn<Club, String> adminColumn =
-                new TableColumn<>("ADMIN");
-
-        TableColumn<Club, String> statusColumn =
-                new TableColumn<>("STATUS");
-
-        clubColumn.setCellValueFactory(
-                new PropertyValueFactory<>("clubName")
-        );
-
-        locationColumn.setCellValueFactory(
-                new PropertyValueFactory<>("location")
-        );
-
-        adminColumn.setCellValueFactory(
-                new PropertyValueFactory<>("admin")
-        );
-
-        statusColumn.setCellValueFactory(
-                new PropertyValueFactory<>("status")
-        );
-
-        clubTable.getColumns().addAll(
-                clubColumn,
-                locationColumn,
-                adminColumn,
-                statusColumn
-        );
-
-        // =========================================================
-        // SELECTED CLUB
-        // =========================================================
-
-        Label selectedIcon =
-                new Label("C");
-
-        selectedIcon.setPrefSize(45, 45);
-        selectedIcon.setAlignment(Pos.CENTER);
-
-        selectedIcon.setStyle(
-                "-fx-background-color:#FBE6D4;" +
-                "-fx-background-radius:23;" +
-                "-fx-font-size:18px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#D97919;"
-        );
-
-        Label selectedTitle =
-                new Label("Selected Club");
-
-        selectedTitle.setStyle(
-                "-fx-font-size:18px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-text-fill:#252531;"
-        );
-
-        Label selectedInfo =
-                new Label(
-                        "Select a club from the table."
-                );
-
-        selectedInfo.setWrapText(true);
-
-        selectedInfo.setStyle(
-                "-fx-font-size:13px;" +
-                "-fx-text-fill:#6D6870;"
-        );
-
-        VBox selectedText = new VBox(
-                4,
-                selectedTitle,
-                selectedInfo
-        );
-
-        HBox selectedHeader = new HBox(
-                12,
-                selectedIcon,
-                selectedText
-        );
-
-        selectedHeader.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        // =========================================================
-        // APPROVE BUTTON
-        // =========================================================
-
-        Button approveButton =
-                new Button("✓   Approve");
-
-        approveButton.setPrefWidth(140);
-        approveButton.setPrefHeight(42);
-
-        approveButton.setStyle(
-                "-fx-background-color:#287C4C;" +
-                "-fx-text-fill:white;" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:9;" +
-                "-fx-cursor:hand;"
-        );
-
-        // =========================================================
-        // REJECT BUTTON
-        // =========================================================
-
-        Button rejectButton =
-                new Button("×   Reject");
-
-        rejectButton.setPrefWidth(140);
-        rejectButton.setPrefHeight(42);
-
-        rejectButton.setStyle(
-                "-fx-background-color:#A23852;" +
-                "-fx-text-fill:white;" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:9;" +
-                "-fx-cursor:hand;"
-        );
-
-        HBox actionButtons = new HBox(
-                12,
-                approveButton,
-                rejectButton
-        );
-
-        actionButtons.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        // =========================================================
-        // SELECT CLUB - FUNCTIONALITY UNCHANGED
-        // =========================================================
-
-        clubTable.getSelectionModel()
-                .selectedItemProperty()
-                .addListener(
-                        (observable,
-                         oldClub,
-                         selectedClub) -> {
-
-                            if (selectedClub != null) {
-
-                                selectedInfo.setText(
-                                        "Club: "
-                                        + selectedClub.getClubName()
-                                        + "\nLocation: "
-                                        + selectedClub.getLocation()
-                                        + "\nAdmin: "
-                                        + selectedClub.getAdmin()
-                                        + "\nStatus: "
-                                        + selectedClub.getStatus()
-                                );
-                            }
-                        }
-                );
-
-        // =========================================================
-        // APPROVE ACTION - FUNCTIONALITY UNCHANGED
-        // =========================================================
-
-        approveButton.setOnAction(e -> {
-
-            Club selectedClub =
-                    clubTable.getSelectionModel()
-                            .getSelectedItem();
-
-            if (selectedClub == null) {
-
-                showWarning(
-                        "Please select a club first."
-                );
-
-                return;
-            }
-
-            if ("Approved".equalsIgnoreCase(
-                    selectedClub.getStatus())) {
-
-                showWarning(
-                        "This club is already approved."
-                );
-
-                return;
-            }
-
-            boolean success =
-                    clubController.updateClubStatus(
-                            selectedClub,
-                            "Approved"
-                    );
-
-            if (success) {
-
-                com.footballmanager.controller.NotificationController.addNotification(
-                        com.footballmanager.controller.NotificationController.createAssociationRequestStatusNotification(
-                                selectedClub.getClubName(),
-                                "Approved"
-                        )
-                );
-
-                showInformation(
-                        "Club "
-                        + selectedClub.getClubName()
-                        + " has been approved."
-                );
-
-                loadClubs(
-                        clubTable,
-                        totalValue,
-                        pendingValue,
-                        approvedValue,
-                        rejectedValue
-                );
-
-                selectedInfo.setText(
-                        "Club: "
-                        + selectedClub.getClubName()
-                        + "\nStatus: Approved"
-                );
-
-            } else {
-
-                showError(
-                        "Club status could not be updated."
-                );
+        var sidebar = AssociationSidebar.create(AssociationRoutes.CLUBS);
+
+        Label title = new Label("Club Management");
+        title.getStyleClass().add("page-title");
+        Label subtitle = new Label("Manage affiliation, contacts, grounds, administrators, and operating status");
+        subtitle.getStyleClass().add("page-subtitle");
+
+        Button addButton = new Button("Add club");
+        addButton.getStyleClass().add("primary-button");
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        HBox header = new HBox(16, new VBox(4, title, subtitle), headerSpacer, addButton);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        HBox stats = new HBox(14,
+                metric("Total clubs", totalValue),
+                metric("Active", activeValue),
+                metric("Pending", pendingValue),
+                metric("Suspended", suspendedValue));
+        stats.getChildren().forEach(node -> HBox.setHgrow(node, Priority.ALWAYS));
+
+        TextField search = new TextField();
+        search.setPromptText("Search club, city, admin, email, or ground");
+        search.getStyleClass().add("search-field");
+        ComboBox<String> statusFilter = new ComboBox<>(FXCollections.observableArrayList(
+                "All statuses", "Active", "Approved", "Pending", "Affiliated", "Suspended", "Inactive", "Rejected"));
+        statusFilter.setValue("All statuses");
+        statusFilter.setPrefHeight(42);
+
+        TableView<Club> table = createTable();
+        FilteredList<Club> filtered = new FilteredList<>(clubs, club -> true);
+        table.setItems(filtered);
+        Runnable applyFilter = () -> filtered.setPredicate(club ->
+                matchesSearch(club, search.getText()) && matchesStatus(club, statusFilter.getValue()));
+        search.textProperty().addListener((observable, oldValue, value) -> applyFilter.run());
+        statusFilter.valueProperty().addListener((observable, oldValue, value) -> applyFilter.run());
+
+        Button edit = button("Edit", false);
+        Button details = button("View details", false);
+        Button activate = button("Activate", true);
+        Button deactivate = button("Deactivate", false);
+        Button suspend = button("Suspend", false);
+        Button renew = button("Renew affiliation", false);
+        HBox actions = new HBox(9, edit, details, activate, deactivate, suspend, renew);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        Region filterSpacer = new Region();
+        HBox.setHgrow(filterSpacer, Priority.ALWAYS);
+        HBox filters = new HBox(10, search, statusFilter, filterSpacer);
+        filters.setAlignment(Pos.CENTER_LEFT);
+
+        VBox tableCard = new VBox(15, filters, table, actions);
+        tableCard.getStyleClass().add("section-card");
+
+        VBox content = new VBox(22, header, stats, tableCard);
+        content.getStyleClass().add("dashboard-content");
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        StackPane center = new StackPane(scroll, loader);
+
+        BorderPane root = new BorderPane(center);
+        root.setLeft(sidebar);
+        root.getStyleClass().add("association-root");
+        Scene scene = new Scene(root, 1440, 850);
+        NavigationManager.getInstance().applyGlobalStyles(scene);
+
+        addButton.setOnAction(event -> showClubForm(null).ifPresent(club -> save(club, null)));
+        edit.setOnAction(event -> {
+            Club selected = requireSelection(table);
+            if (selected != null) {
+                String originalName = selected.getClubName();
+                showClubForm(selected).ifPresent(club -> save(club, originalName));
             }
         });
+        details.setOnAction(event -> showDetails(requireSelection(table)));
+        activate.setOnAction(event -> updateStatus(requireSelection(table), "Active"));
+        deactivate.setOnAction(event -> updateStatus(requireSelection(table), "Inactive"));
+        suspend.setOnAction(event -> updateStatus(requireSelection(table), "Suspended"));
+        renew.setOnAction(event -> renew(requireSelection(table)));
 
-        // =========================================================
-        // REJECT ACTION - FUNCTIONALITY UNCHANGED
-        // =========================================================
-
-        rejectButton.setOnAction(e -> {
-
-            Club selectedClub =
-                    clubTable.getSelectionModel()
-                            .getSelectedItem();
-
-            if (selectedClub == null) {
-
-                showWarning(
-                        "Please select a club first."
-                );
-
-                return;
-            }
-
-            if ("Rejected".equalsIgnoreCase(
-                    selectedClub.getStatus())) {
-
-                showWarning(
-                        "This club is already rejected."
-                );
-
-                return;
-            }
-
-            boolean success =
-                    clubController.updateClubStatus(
-                            selectedClub,
-                            "Rejected"
-                    );
-
-            if (success) {
-
-                com.footballmanager.controller.NotificationController.addNotification(
-                        com.footballmanager.controller.NotificationController.createAssociationRequestStatusNotification(
-                                selectedClub.getClubName(),
-                                "Rejected"
-                        )
-                );
-
-                showInformation(
-                        "Club "
-                        + selectedClub.getClubName()
-                        + " has been rejected."
-                );
-
-                loadClubs(
-                        clubTable,
-                        totalValue,
-                        pendingValue,
-                        approvedValue,
-                        rejectedValue
-                );
-
-                selectedInfo.setText(
-                        "Club: "
-                        + selectedClub.getClubName()
-                        + "\nStatus: Rejected"
-                );
-
-            } else {
-
-                showError(
-                        "Club status could not be updated."
-                );
-            }
-        });
-
-        // =========================================================
-        // SELECTED BOX
-        // =========================================================
-
-        VBox selectedBox = new VBox(
-                14,
-                selectedHeader,
-                actionButtons
-        );
-
-        selectedBox.setPadding(
-                new Insets(18, 20, 18, 20)
-        );
-
-        styleSection(selectedBox);
-
-        // =========================================================
-        // TABLE BOX
-        // =========================================================
-
-        VBox tableBox = new VBox(
-                16,
-                tableHeading,
-                clubTable
-        );
-
-        tableBox.setPadding(
-                new Insets(20)
-        );
-
-        styleSection(tableBox);
-
-        // =========================================================
-        // LOAD FIREBASE DATA - FUNCTIONALITY UNCHANGED
-        // =========================================================
-
-        loadClubs(
-                clubTable,
-                totalValue,
-                pendingValue,
-                approvedValue,
-                rejectedValue
-        );
-
-        // =========================================================
-        // MAIN CONTENT
-        // =========================================================
-
-        VBox content = new VBox(
-                22,
-                heading,
-                statsRow,
-                tableBox,
-                selectedBox
-        );
-
-        content.setPadding(
-                new Insets(28, 30, 30, 30)
-        );
-
-        content.setAlignment(
-                Pos.TOP_LEFT
-        );
-
-        content.setFillWidth(true);
-
-        // =========================================================
-        // SCROLL
-        // =========================================================
-
-        ScrollPane scrollPane =
-                new ScrollPane(content);
-
-        scrollPane.setFitToWidth(true);
-        scrollPane.setFitToHeight(false);
-
-        scrollPane.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scrollPane.setVbarPolicy(
-                ScrollPane.ScrollBarPolicy.AS_NEEDED
-        );
-
-        scrollPane.setStyle(
-                "-fx-background-color:#FAF8F5;" +
-                "-fx-background-insets:0;"
-        );
-
-        root.setCenter(
-                scrollPane
-        );
-
-        // =========================================================
-        // SCENE
-        // =========================================================
-
-        double sceneWidth = Login.loginStage != null && Login.loginStage.getWidth() > 0
-                ? Login.loginStage.getWidth()
-                : 1366;
-        double sceneHeight = Login.loginStage != null && Login.loginStage.getHeight() > 0
-                ? Login.loginStage.getHeight()
-                : 768;
-
-        scene = new Scene(root, sceneWidth, sceneHeight);
-
-        Login.loginStage.setMaximized(true);
-
+        loadClubs();
         return scene;
     }
 
-    // =========================================================
-    // LOAD CLUBS
-    // =========================================================
-
-    private void loadClubs(
-            TableView<Club> clubTable,
-            Label totalValue,
-            Label pendingValue,
-            Label approvedValue,
-            Label rejectedValue) {
-
-        try {
-
-            System.out.println(
-                    "Loading clubs from Firebase..."
-            );
-
-            List<Club> clubs =
-                    clubController.getClubs();
-
-            if (clubs == null) {
-
-                clubs =
-                        new java.util.ArrayList<>();
+    private TableView<Club> createTable() {
+        TableView<Club> table = new TableView<>();
+        table.getStyleClass().add("modern-table");
+        table.setPrefHeight(470);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setPlaceholder(new Label("No clubs match the selected filters."));
+        table.getColumns().addAll(
+                column("CLUB", "clubName"),
+                column("CITY", "city"),
+                column("ADMIN", "admin"),
+                column("CONTACT", "email"),
+                column("GROUND", "groundName"),
+                column("RENEWAL", "renewalDate"));
+        TableColumn<Club, String> status = column("STATUS", "affiliationStatus");
+        status.setCellFactory(ignored -> new TableCell<>() {
+            @Override protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(null);
+                setGraphic(empty ? null : new StatusBadge(item));
             }
+        });
+        table.getColumns().add(status);
+        return table;
+    }
 
-            System.out.println(
-                    "Clubs received by UI: "
-                    + clubs.size()
-            );
+    private TableColumn<Club, String> column(String title, String property) {
+        TableColumn<Club, String> column = new TableColumn<>(title);
+        column.setCellValueFactory(new PropertyValueFactory<>(property));
+        return column;
+    }
 
-            // -----------------------------------------------------
-            // PRINT EACH CLUB
-            // -----------------------------------------------------
+    private VBox metric(String title, Label value) {
+        Label heading = new Label(title.toUpperCase(Locale.ROOT));
+        heading.getStyleClass().add("stat-title");
+        value.getStyleClass().add("stat-value");
+        VBox card = new VBox(5, heading, value);
+        card.getStyleClass().add("stat-card");
+        card.setMaxWidth(Double.MAX_VALUE);
+        return card;
+    }
 
-            for (Club club : clubs) {
+    private Button button(String text, boolean primary) {
+        Button button = new Button(text);
+        button.getStyleClass().add(primary ? "primary-button" : "secondary-button");
+        return button;
+    }
 
-                if (club != null) {
+    private Optional<Club> showClubForm(Club source) {
+        Club club = source == null ? new Club() : source;
+        Dialog<Club> dialog = new Dialog<>();
+        dialog.setTitle(source == null ? "Add club" : "Edit club");
+        ButtonType saveType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(saveType, ButtonType.CANCEL);
 
-                    System.out.println(
-                            "UI Club: "
-                            + club.getClubName()
-                            + " | "
-                            + club.getStatus()
-                    );
-                }
-            }
+        TextField name = field(club.getClubName());
+        TextField city = field(club.getCity());
+        TextField location = field(club.getLocation());
+        TextField admin = field(club.getAdmin());
+        TextField adminId = field(club.getAdminUserId());
+        TextField email = field(club.getEmail());
+        TextField phone = field(club.getPhone());
+        TextField ground = field(club.getGroundName());
+        TextField address = field(club.getGroundAddress());
+        TextField capacity = field(club.getGroundCapacity() == 0 ? "" : String.valueOf(club.getGroundCapacity()));
+        ComboBox<String> status = new ComboBox<>(FXCollections.observableArrayList(
+                "Pending", "Approved", "Active", "Affiliated", "Inactive", "Suspended", "Rejected"));
+        status.setValue(club.getAffiliationStatus() == null ? "Pending" : club.getAffiliationStatus());
+        DatePicker renewal = new DatePicker(parseDate(club.getRenewalDate()));
+        TextArea description = new TextArea(club.getDescription());
+        description.setPrefRowCount(2);
 
-            // -----------------------------------------------------
-            // PUT DATA INTO TABLE
-            // -----------------------------------------------------
-
-            clubTable.setItems(
-                    FXCollections.observableArrayList(
-                            clubs
-                    )
-            );
-
-            // -----------------------------------------------------
-            // UPDATE COUNTERS
-            // -----------------------------------------------------
-
-            int total = clubs.size();
-
-            long pending =
-                    clubs.stream()
-                            .filter(c ->
-                                    c != null &&
-                                    "Pending".equalsIgnoreCase(
-                                            safe(c.getStatus())
-                                    )
-                            )
-                            .count();
-
-            long approved =
-                    clubs.stream()
-                            .filter(c ->
-                                    c != null &&
-                                    "Approved".equalsIgnoreCase(
-                                            safe(c.getStatus())
-                                    )
-                            )
-                            .count();
-
-            long rejected =
-                    clubs.stream()
-                            .filter(c ->
-                                    c != null &&
-                                    "Rejected".equalsIgnoreCase(
-                                            safe(c.getStatus())
-                                    )
-                            )
-                            .count();
-
-            totalValue.setText(
-                    String.valueOf(total)
-            );
-
-            pendingValue.setText(
-                    String.valueOf(pending)
-            );
-
-            approvedValue.setText(
-                    String.valueOf(approved)
-            );
-
-            rejectedValue.setText(
-                    String.valueOf(rejected)
-            );
-
-            System.out.println(
-                    "Club table updated successfully."
-            );
-
-        } catch (Exception e) {
-
-            System.out.println(
-                    "ERROR loading clubs in UI:"
-            );
-
-            e.printStackTrace();
-
-            showError(
-                    "Could not load clubs from Firebase.\n"
-                    + e.getMessage()
-            );
+        GridPane form = new GridPane();
+        form.setHgap(12);
+        form.setVgap(10);
+        form.setPadding(new Insets(15));
+        Object[][] rows = {
+                {"Club name", name}, {"City", city}, {"Location", location}, {"Administrator", admin},
+                {"Admin user ID", adminId}, {"Email", email}, {"Phone", phone}, {"Ground", ground},
+                {"Ground address", address}, {"Capacity", capacity}, {"Affiliation", status},
+                {"Renewal date", renewal}, {"Description", description}
+        };
+        for (int i = 0; i < rows.length; i++) {
+            form.add(new Label((String) rows[i][0]), 0, i);
+            form.add((javafx.scene.Node) rows[i][1], 1, i);
         }
+        dialog.getDialogPane().setContent(form);
+        dialog.getDialogPane().setPrefWidth(570);
+        dialog.setResultConverter(type -> {
+            if (type != saveType) return null;
+            club.setClubName(name.getText().trim());
+            club.setCity(city.getText().trim());
+            club.setLocation(location.getText().trim());
+            club.setAdmin(admin.getText().trim());
+            club.setAdminUserId(adminId.getText().trim());
+            club.setEmail(email.getText().trim());
+            club.setPhone(phone.getText().trim());
+            club.setGroundName(ground.getText().trim());
+            club.setGroundAddress(address.getText().trim());
+            club.setGroundCapacity(parseCapacity(capacity.getText()));
+            club.setAffiliationStatus(status.getValue());
+            club.setStatus(status.getValue());
+            club.setRenewalDate(renewal.getValue() == null ? "" : renewal.getValue().toString());
+            club.setDescription(description.getText().trim());
+            return club;
+        });
+        return dialog.showAndWait();
     }
 
-    // =========================================================
-    // SAFE STRING
-    // =========================================================
-
-    private String safe(String value) {
-
-        return value == null
-                ? ""
-                : value.trim();
+    private void loadClubs() {
+        setLoading(true);
+        clubService.getClubs().whenComplete((result, error) -> Platform.runLater(() -> {
+            setLoading(false);
+            if (error != null) {
+                showError(message(error));
+                return;
+            }
+            clubs.setAll(result);
+            updateStats();
+        }));
     }
 
-    // =========================================================
-    // ALERTS
-    // =========================================================
-
-    private void showWarning(String message) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.WARNING
-                );
-
-        alert.setTitle("Warning");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+    private void save(Club club, String originalName) {
+        setLoading(true);
+        clubService.saveClub(club, originalName).whenComplete((saved, error) -> Platform.runLater(() -> {
+            setLoading(false);
+            if (error != null || !Boolean.TRUE.equals(saved)) showError(message(error));
+            else loadClubs();
+        }));
     }
 
-    private void showInformation(String message) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle("Success");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+    private void updateStatus(Club club, String status) {
+        if (club == null) return;
+        setLoading(true);
+        clubService.updateStatus(club, status).whenComplete((saved, error) -> Platform.runLater(() -> {
+            setLoading(false);
+            if (error != null || !Boolean.TRUE.equals(saved)) showError(message(error));
+            else loadClubs();
+        }));
     }
 
+    private void renew(Club club) {
+        if (club == null) return;
+        DatePicker date = new DatePicker(LocalDate.now().plusYears(1));
+        Dialog<LocalDate> dialog = new Dialog<>();
+        dialog.setTitle("Renew club affiliation");
+        ButtonType renewType = new ButtonType("Renew", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(renewType, ButtonType.CANCEL);
+        dialog.getDialogPane().setContent(new VBox(8, new Label("New renewal date"), date));
+        dialog.setResultConverter(type -> type == renewType ? date.getValue() : null);
+        dialog.showAndWait().ifPresent(value -> clubService.renew(club, value)
+                .whenComplete((saved, error) -> Platform.runLater(() -> {
+                    if (error != null || !Boolean.TRUE.equals(saved)) showError(message(error));
+                    else loadClubs();
+                })));
+    }
+
+    private void showDetails(Club club) {
+        if (club == null) return;
+        String details = "Club: " + safe(club.getClubName())
+                + "\nAffiliation: " + safe(club.getAffiliationStatus())
+                + "\nRenewal: " + safe(club.getRenewalDate())
+                + "\nAdministrator: " + safe(club.getAdmin())
+                + "\nEmail: " + safe(club.getEmail())
+                + "\nPhone: " + safe(club.getPhone())
+                + "\nGround: " + safe(club.getGroundName())
+                + "\nAddress: " + safe(club.getGroundAddress())
+                + "\nCapacity: " + club.getGroundCapacity();
+        new Alert(Alert.AlertType.INFORMATION, details, ButtonType.OK).showAndWait();
+    }
+
+    private Club requireSelection(TableView<Club> table) {
+        Club selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) new Alert(Alert.AlertType.WARNING, "Select a club first.", ButtonType.OK).showAndWait();
+        return selected;
+    }
+
+    private void updateStats() {
+        totalValue.setText(String.valueOf(clubs.size()));
+        activeValue.setText(String.valueOf(countStatus("Active", "Approved", "Affiliated")));
+        pendingValue.setText(String.valueOf(countStatus("Pending")));
+        suspendedValue.setText(String.valueOf(countStatus("Suspended", "Inactive")));
+    }
+
+    private long countStatus(String... values) {
+        return clubs.stream().filter(club -> {
+            String status = club.getAffiliationStatus();
+            for (String value : values) if (value.equalsIgnoreCase(status)) return true;
+            return false;
+        }).count();
+    }
+
+    private boolean matchesSearch(Club club, String text) {
+        if (text == null || text.isBlank()) return true;
+        String query = text.toLowerCase(Locale.ROOT);
+        return contains(club.getClubName(), query) || contains(club.getCity(), query)
+                || contains(club.getAdmin(), query) || contains(club.getEmail(), query)
+                || contains(club.getGroundName(), query);
+    }
+
+    private boolean matchesStatus(Club club, String filter) {
+        return filter == null || filter.startsWith("All")
+                || filter.equalsIgnoreCase(club.getAffiliationStatus())
+                || filter.equalsIgnoreCase(club.getStatus());
+    }
+
+    private boolean contains(String value, String query) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(query);
+    }
+
+    private TextField field(String value) { return new TextField(value == null ? "" : value); }
+    private String safe(String value) { return value == null || value.isBlank() ? "—" : value; }
+    private LocalDate parseDate(String value) {
+        try { return value == null || value.isBlank() ? null : LocalDate.parse(value); }
+        catch (Exception ignored) { return null; }
+    }
+    private int parseCapacity(String value) {
+        try { return value == null || value.isBlank() ? 0 : Integer.parseInt(value.trim()); }
+        catch (NumberFormatException error) { throw new IllegalArgumentException("Capacity must be a whole number."); }
+    }
+    private void setLoading(boolean value) { loader.setVisible(value); loader.setManaged(value); }
+    private String message(Throwable error) {
+        Throwable cause = error;
+        while (cause != null && cause.getCause() != null) cause = cause.getCause();
+        return cause == null || cause.getMessage() == null ? "The operation could not be completed." : cause.getMessage();
+    }
     private void showError(String message) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.ERROR
-                );
-
-        alert.setTitle("Error");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
+        new Alert(Alert.AlertType.ERROR, message, ButtonType.OK).showAndWait();
     }
 }

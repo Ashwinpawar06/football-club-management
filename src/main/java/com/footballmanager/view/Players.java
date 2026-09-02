@@ -201,7 +201,7 @@ public class Players {
                                                 new Alert(Alert.AlertType.INFORMATION, "This club has already been approved. The club request form is locked.").showAndWait();
                                                 return;
                                 }
-                                Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard));
+                                com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard));
                 });
 
                 Button profileButton = createSidebarButton("👤", "Profile", false, "#EEE5DC");
@@ -223,7 +223,7 @@ public class Players {
                                                 new Alert(Alert.AlertType.WARNING, "Club profile is not available until the sports association approves the club request.").showAndWait();
                                                 return;
                                 }
-                                Login.loginStage.setScene(new ClubAdminDashboard().buildClubProfileScene(approvedClub));
+                                com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubAdminDashboard().buildClubProfileScene(approvedClub));
                 });
 
                 Button logoutButton = createSidebarButton("🚪", "Logout", false, "#F1DDD4");
@@ -276,9 +276,9 @@ public class Players {
                                 dashboardButton,
                                 coachesButton,
                                 playersButton,
-                                clubRequestButton,
                                 profileButton,
                                 notificationsButton,
+                                clubRequestButton,
                                 sidebarSpacer,
                                 logoutButton);
 
@@ -298,12 +298,27 @@ public class Players {
                                                 "-fx-font-weight:bold;" +
                                                 "-fx-fill:#1E293B;");
 
+                Region titleUnderline = new Region();
+                titleUnderline.setMinWidth(0);
+                titleUnderline.setPrefHeight(4);
+                titleUnderline.setMaxWidth(Double.MAX_VALUE);
+                titleUnderline.setStyle(
+                                "-fx-background-color:#E57B16;" +
+                                                "-fx-background-radius:3;");
+
+                VBox titleBox = new VBox(8, pageTitle, titleUnderline);
+                titleBox.setFillWidth(true);
+
                 Label subtitle = new Label(
                                 "Review player registration requests and update approved player information.");
 
                 subtitle.setStyle(
                                 "-fx-font-size:16px;" +
                                                 "-fx-text-fill:#64748B;");
+
+                VBox heading = new VBox(8, titleBox, subtitle);
+                heading.setMaxWidth(Double.MAX_VALUE);
+                heading.setFillWidth(true);
 
                 ////////////////////////////////////////////////////////////////////////////////////////////////////////
                 /// TABLE
@@ -567,6 +582,18 @@ public class Players {
 
                         if (selectedPlayer != null) {
                                 if (new PlayerController().deletePlayer(playerDocumentId(selectedPlayer))) {
+                                        // Get approved club for notification
+                                        com.footballmanager.model.Club approvedClubForDelete = new ClubAdminDashboard().findApprovedClub();
+                                        String deleteClubName = approvedClubForDelete != null ? approvedClubForDelete.getClubName() : "Club";
+                                        
+                                        // Add player removed notification
+                                        com.footballmanager.controller.NotificationController.addNotification(
+                                                com.footballmanager.controller.NotificationController.createPlayerRemovedNotification(
+                                                        selectedPlayer.getPlayer(),
+                                                        deleteClubName
+                                                )
+                                        );
+                                        
                                         playerTable.getItems().setAll(new PlayerController().getPlayers());
                                 } else {
                                         new Alert(Alert.AlertType.ERROR, "Player could not be deleted from Firebase.")
@@ -640,8 +667,7 @@ public class Players {
 
                 VBox mainBox = new VBox(
                                 20,
-                                pageTitle,
-                                subtitle,
+                                titleBox,
                                 tableBox,
                                 createBox);
 
@@ -684,10 +710,10 @@ public class Players {
 
                 Scene playersScene = new Scene(
                                 root,
-                                Login.loginStage.getWidth(),
-                                Login.loginStage.getHeight());
+                                1440,
+                                850);
 
-                Login.loginStage.setMaximized(true);
+                
 
                 scene = playersScene;
 
@@ -704,6 +730,18 @@ public class Players {
                 boolean updated = new PlayerController().updateRequestStatus(
                                 playerDocumentId(selectedPlayer), requestStatus, status);
                 if (updated) {
+                        // Add notification for player request approval
+                        if ("Approved".equalsIgnoreCase(requestStatus)) {
+                                com.footballmanager.model.Club approvedClubForNotification = new ClubAdminDashboard().findApprovedClub();
+                                String notificationClubName = approvedClubForNotification != null ? approvedClubForNotification.getClubName() : "Club";
+                                
+                                com.footballmanager.controller.NotificationController.addNotification(
+                                        com.footballmanager.controller.NotificationController.createPlayerAddedNotification(
+                                                selectedPlayer.getPlayer(),
+                                                notificationClubName
+                                        )
+                                );
+                        }
                         playerTable.getItems().setAll(new PlayerController().getPlayers());
                 } else {
                         new Alert(Alert.AlertType.ERROR, "Player request could not be updated in Firebase.")

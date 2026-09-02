@@ -1,5 +1,7 @@
 package com.footballmanager.model;
 
+import java.util.Locale;
+
 public class PerformanceModel {
 
     private String playerName;
@@ -82,6 +84,10 @@ public class PerformanceModel {
 
     public double getRating() {
         return rating;
+    }
+
+    public String getFormattedRating() {
+        return String.format(Locale.US, "%.2f", rating);
     }
 
     public void setRating(double rating) {

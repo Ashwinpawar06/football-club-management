@@ -1,5 +1,8 @@
 package com.footballmanager.view;
 
+import com.footballmanager.util.AssociationRoutes;
+import com.footballmanager.view.components.AssociationSidebar;
+
 import com.footballmanager.controller.TournamentController;
 import com.footballmanager.model.Tournament;
 
@@ -262,7 +265,7 @@ public class Tournaments {
                 "-fx-background-color:#F3E9DF;"
         );
 
-        root.setLeft(leftPanel);
+        root.setLeft(AssociationSidebar.create(AssociationRoutes.TOURNAMENTS));
 
         // =========================================================
         // PAGE HEADER
@@ -280,9 +283,10 @@ public class Tournaments {
 
         Region titleUnderline = new Region();
 
-        titleUnderline.setPrefWidth(65);
         titleUnderline.setPrefHeight(4);
-        titleUnderline.setMaxWidth(65);
+        titleUnderline.setMinWidth(0);
+        titleUnderline.setMaxWidth(Double.MAX_VALUE);
+        VBox.setVgrow(titleUnderline, Priority.ALWAYS);
 
         titleUnderline.setStyle(
                 "-fx-background-color:" + ORANGE + ";" +
@@ -396,11 +400,7 @@ public class Tournaments {
 
             long upcomingCount =
                     tournaments.stream()
-                            .filter(t ->
-                                    t.getStatus() != null &&
-                                    t.getStatus()
-                                            .contains("Upcoming")
-                            )
+                            .filter(t -> Tournament.matchesStatus(t, "upcoming"))
                             .count();
 
             upcomingValue.setText(
@@ -411,11 +411,7 @@ public class Tournaments {
 
             long completedCnt =
                     tournaments.stream()
-                            .filter(t ->
-                                    t.getStatus() != null &&
-                                    t.getStatus()
-                                            .contains("Completed")
-                            )
+                            .filter(t -> Tournament.matchesStatus(t, "completed"))
                             .count();
 
             completedValue.setText(
@@ -726,7 +722,7 @@ public class Tournaments {
                         );
 
                         if (!empty &&
-                                !date.isEqual(
+                                date.isBefore(
                                         earliestDate)) {
 
                             setDisable(true);
@@ -748,9 +744,15 @@ public class Tournaments {
                                 empty
                         );
 
+                        LocalDate selectedStartDate =
+                                startField.getValue();
+
                         if (!empty &&
-                                date.isBefore(
-                                        earliestDate)) {
+                                (date.isBefore(
+                                        earliestDate) ||
+                                (selectedStartDate != null &&
+                                        date.isBefore(
+                                                selectedStartDate)))) {
 
                             setDisable(true);
                         }
@@ -958,6 +960,12 @@ public class Tournaments {
 
             validationLabel.setText("");
 
+            String dateValidationMessage =
+                    validateTournamentDates(
+                            startField.getValue(),
+                            endField.getValue()
+                    );
+
             if (tournamentField.getText()
                     .trim().isEmpty()) {
 
@@ -965,38 +973,10 @@ public class Tournaments {
                         "Tournament name is required."
                 );
 
-            } else if (startField.getValue() == null) {
+            } else if (!dateValidationMessage.isEmpty()) {
 
                 validationLabel.setText(
-                        "Start date is required and must be tomorrow."
-                );
-
-            } else if (!startField.getValue()
-                    .isEqual(earliestDate)) {
-
-                validationLabel.setText(
-                        "Start date must be tomorrow."
-                );
-
-            } else if (endField.getValue() == null) {
-
-                validationLabel.setText(
-                        "End date is required and must be tomorrow or later."
-                );
-
-            } else if (endField.getValue()
-                    .isBefore(earliestDate)) {
-
-                validationLabel.setText(
-                        "End date must be tomorrow or later."
-                );
-
-            } else if (endField.getValue()
-                    .isBefore(
-                            startField.getValue())) {
-
-                validationLabel.setText(
-                        "End date cannot be before the start date."
+                        dateValidationMessage
                 );
 
             } else if (venueField.getText()
@@ -1249,11 +1229,11 @@ public class Tournaments {
         Scene tournamentsScene =
                 new Scene(
                         root,
-                        1920,
-                        1080
+                        1440,
+                        850
                 );
 
-        Login.loginStage.setMaximized(true);
+        
 
         scene = tournamentsScene;
 
@@ -1399,6 +1379,46 @@ public class Tournaments {
                 "-fx-font-size:14px;" +
                 "-fx-padding:0 14;"
         );
+    }
+
+    public static String validateTournamentDates(
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        LocalDate earliestDate =
+                LocalDate.now().plusDays(1);
+
+        if (startDate == null) {
+            return "Start date is required and must be tomorrow or later.";
+        }
+
+        if (startDate.isBefore(earliestDate)) {
+            return "Start date must be tomorrow or later.";
+        }
+
+        if (endDate == null) {
+            return "End date is required and must be tomorrow or later.";
+        }
+
+        if (endDate.isBefore(earliestDate)) {
+            return "End date must be tomorrow or later.";
+        }
+
+        if (endDate.isBefore(startDate)) {
+            return "End date cannot be before the start date.";
+        }
+
+        return "";
+    }
+
+    public static boolean isValidTournamentDateRange(
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        return validateTournamentDates(
+                startDate,
+                endDate
+        ).isEmpty();
     }
 
     // =========================================================

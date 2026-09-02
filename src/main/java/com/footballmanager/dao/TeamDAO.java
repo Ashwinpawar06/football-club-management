@@ -41,6 +41,21 @@ public class TeamDAO extends BaseDAO {
         return findAll();
     }
 
+    public List<Team> findForClub(String clubId, String clubName) {
+        java.util.Map<String, Team> unique = new java.util.LinkedHashMap<>();
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) unique.put(doc.getId(), doc.toObject(Team.class));
+            }
+            if (clubName != null && !clubName.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubName", clubName).get().get().getDocuments()) unique.put(doc.getId(), doc.toObject(Team.class));
+            }
+        } catch (Exception e) { logger.error("Error retrieving scoped club teams", e); }
+        return new java.util.ArrayList<>(unique.values());
+    }
+
     public Team findById(int teamId) {
         for (Team t : findAll()) {
             if (t.getTeamId() == teamId) return t;

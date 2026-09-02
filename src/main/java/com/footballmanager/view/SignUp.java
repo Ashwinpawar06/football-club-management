@@ -15,8 +15,11 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import java.util.Objects;
 
 public class SignUp {
 
@@ -27,20 +30,20 @@ public class SignUp {
 
         Label title = new Label("Create Your Account");
         title.setStyle(
-                "-fx-font-size:30px;-fx-font-weight:bold;-fx-text-fill:#1E292B;"
+                "-fx-font-size:34px;-fx-font-weight:bold;-fx-text-fill:#252733;"
         );
 
         Label subtitle = new Label("Join the Football Club Management System");
         subtitle.setStyle(
-                "-fx-font-size:16px;-fx-text-fill:#1E292B;"
+                "-fx-font-size:15px;-fx-text-fill:#687080;"
         );
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// ROLE SELECTION
 
-        Label roleLabel = new Label("Select Role");
+        Label roleLabel = new Label("SIGN UP AS");
         roleLabel.setStyle(
-                "-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#1E292B;"
+                "-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#2D303B;"
         );
 
         MenuButton menu = new MenuButton("Select Role");
@@ -84,32 +87,32 @@ public class SignUp {
 
         });
 
-        menu.setPrefSize(320, 42);
-        menu.setMaxSize(320, 42);
+        menu.setPrefSize(460, 54);
+        menu.setMaxSize(460, 54);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// USERNAME FIELD
 
         TextField usernameField = new TextField();
-        usernameField.setPromptText("Username");
-        usernameField.setPrefSize(320, 42);
-        usernameField.setMaxSize(320, 42);
+        usernameField.setPromptText("Full Name");
+        usernameField.setPrefSize(460, 54);
+        usernameField.setMaxSize(460, 54);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// EMAIL FIELD
 
         TextField emailField = new TextField();
-        emailField.setPromptText("Email");
-        emailField.setPrefSize(320, 42);
-        emailField.setMaxSize(320, 42);
+        emailField.setPromptText("Email Address");
+        emailField.setPrefSize(460, 54);
+        emailField.setMaxSize(460, 54);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// PASSWORD FIELD
 
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Password");
-        passwordField.setPrefSize(320, 42);
-        passwordField.setMaxSize(320, 42);
+        passwordField.setPrefSize(460, 54);
+        passwordField.setMaxSize(460, 54);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// CONFIRM PASSWORD FIELD
@@ -118,14 +121,15 @@ public class SignUp {
         confirmPasswordField.setPromptText(
                 "Confirm Password"
         );
-        confirmPasswordField.setPrefSize(320, 42);
-        confirmPasswordField.setMaxSize(320, 42);
+        confirmPasswordField.setPrefSize(460, 54);
+        confirmPasswordField.setMaxSize(460, 54);
 
-        menu.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-text-fill:#1E292B;");
-        usernameField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
-        emailField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
-        passwordField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
-        confirmPasswordField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
+        String inputStyle = "-fx-background-color:#FFFDFC;-fx-border-color:#E8D8C8;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#96919A;-fx-text-fill:#292C36;-fx-font-size:15px;-fx-padding:0 15;";
+        menu.setStyle("-fx-background-color:#FFFDFC;-fx-border-color:#E8D8C8;-fx-border-radius:12;-fx-background-radius:12;-fx-text-fill:#292C36;-fx-font-size:15px;-fx-padding:0 14;");
+        usernameField.setStyle(inputStyle);
+        emailField.setStyle(inputStyle);
+        passwordField.setStyle(inputStyle);
+        confirmPasswordField.setStyle(inputStyle);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// MESSAGE LABEL
@@ -149,9 +153,9 @@ public class SignUp {
 /// SIGN UP BUTTON
 
         Button signUpButton =new Button("Create Account");
-        signUpButton.setPrefWidth(200);
-        signUpButton.setPrefHeight(42);
-        signUpButton.setStyle("-fx-background-color:#167B82;-fx-text-fill:white;-fx-font-size:15px;-fx-font-weight:bold;-fx-background-radius:14;-fx-effect:dropshadow(gaussian, rgba(22,123,130,0.35), 8, 0.25, 0, 3);");
+        signUpButton.setPrefWidth(460);
+        signUpButton.setPrefHeight(56);
+        signUpButton.setStyle("-fx-background-color:linear-gradient(to right, #EE7909, #F08A14);-fx-text-fill:white;-fx-font-size:16px;-fx-font-weight:bold;-fx-background-radius:12;-fx-cursor:hand;-fx-effect:dropshadow(gaussian, rgba(222,112,0,0.25), 12, 0.2, 0, 4);");
         signUpButton.setOnAction(e -> {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -312,11 +316,11 @@ public class SignUp {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //// GO BACK TO LOGIN
 
-                    Login.loginStage.setScene(
+                    com.footballmanager.util.NavigationManager.getInstance().navigate(
                             Login.loginScene
                     );
 
-                    Login.loginStage.setMaximized(true);
+                    
 
                 }
 
@@ -359,26 +363,34 @@ public class SignUp {
 
         Button backButton =new Button("Back to Login");
 
-        backButton.setPrefWidth(200);
+        backButton.setPrefWidth(230);
         backButton.setPrefHeight(38);
 
-        backButton.setStyle("-fx-background-color:transparent;-fx-text-fill:#167B82;-fx-font-size:14px;-fx-font-weight:bold;");
+        backButton.setStyle("-fx-background-color:transparent;-fx-text-fill:#E97808;-fx-font-size:14px;-fx-font-weight:bold;-fx-underline:true;-fx-cursor:hand;");
 
         backButton.setOnAction(e -> {
-            Login.loginStage.setScene(
+            com.footballmanager.util.NavigationManager.getInstance().navigate(
                     Login.loginScene
             );
-            Login.loginStage.setMaximized(true);
+            
 
         });
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// SIGN UP UI
 
+        Label footballMark = new Label("⚽");
+        footballMark.setPrefSize(54, 54);
+        footballMark.setAlignment(Pos.CENTER);
+        footballMark.setStyle("-fx-border-color:#EE7909;-fx-border-radius:27;-fx-background-radius:27;-fx-text-fill:#252733;-fx-font-size:23px;");
+
+        VBox heading = new VBox(10, footballMark, title, subtitle);
+        heading.setAlignment(Pos.CENTER);
+
         VBox signUpBox = new VBox(
-                12,
-                title,
-                subtitle,
+                11,
+                heading,
+                spacer(6),
                 roleLabel,
                 menu,
                 usernameField,
@@ -390,23 +402,11 @@ public class SignUp {
                 backButton
         );
 
-        signUpBox.setPrefSize(
-                450,
-                620
-        );
-
-        signUpBox.setMaxSize(
-                450,
-                620
-        );
-
-        signUpBox.setMinSize(
-                450,
-                620
-        );
+        signUpBox.setPrefSize(620, 760);
+        signUpBox.setMaxSize(620, 760);
 
         signUpBox.setPadding(
-                new Insets(35)
+                new Insets(42, 72, 36, 72)
         );
 
         signUpBox.setAlignment(
@@ -414,7 +414,7 @@ public class SignUp {
         );
 
         signUpBox.setStyle(
-                "-fx-background-color:rgba(255,255,255,0.82);-fx-border-color:rgba(22,123,130,0.25);-fx-border-width:1;-fx-border-radius:22;-fx-background-radius:22;-fx-effect:dropshadow(gaussian, rgba(30,41,43,0.18), 18, 0.25, 0, 6);"
+                "-fx-background-color:rgba(255,255,255,0.94);-fx-border-color:rgba(255,255,255,0.80);-fx-border-width:1;-fx-border-radius:28;-fx-background-radius:28;-fx-effect:dropshadow(gaussian, rgba(51,38,24,0.23), 28, 0.25, 0, 10);"
         );
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -423,10 +423,11 @@ public class SignUp {
         StackPane root =
                 new StackPane();
 
-        ImageView img =
-                new ImageView(
-                        "asset\\images\\Signuppageimage.png"
-                );
+        ImageView img = new ImageView();
+        var imageUrl = SignUp.class.getResource("asset/imagesChatGPT Image Sep 1, 2026, 11_00_15 AM.png");
+        if (imageUrl != null) {
+            img.setImage(new Image(Objects.requireNonNull(imageUrl).toExternalForm()));
+        }
 
         img.fitWidthProperty().bind(
                 root.widthProperty()
@@ -438,26 +439,32 @@ public class SignUp {
 
         img.setPreserveRatio(false);
 
-        root.getChildren().addAll(
-                img,
-                signUpBox
-        );
+        StackPane overlay = new StackPane();
+        overlay.setStyle("-fx-background-color:rgba(255,251,246,0.48);");
+        root.getChildren().addAll(img, overlay, signUpBox);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// SCENE
 
         Scene scene =new Scene(
                         root,
-                        1920,
-                        1080
+                        1440,
+                        850
                 );
 
-        Login.loginStage.setScene(
+        com.footballmanager.util.NavigationManager.getInstance().navigate(
                 scene
         );
 
-        Login.loginStage.setMaximized(true);
+        
 
         return scene;
+    }
+
+    private javafx.scene.layout.Region spacer(double height) {
+        javafx.scene.layout.Region region = new javafx.scene.layout.Region();
+        region.setPrefHeight(height);
+        region.setMinHeight(height);
+        return region;
     }
 }

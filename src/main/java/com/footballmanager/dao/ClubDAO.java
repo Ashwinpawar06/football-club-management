@@ -1,5 +1,7 @@
 package com.footballmanager.dao;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,6 +69,31 @@ public class ClubDAO extends BaseDAO {
         return findByName(clubIdOrName);
     }
 
+    /** Resolves only the club owned by the authenticated Club Admin. */
+    public Club findForAdmin(String clubId, String userId, String email) {
+        try {
+            if (clubId != null && !clubId.isBlank()) {
+                DocumentSnapshot direct = getFirestore().collection(COLLECTION_NAME).document(clubId.trim()).get().get();
+                if (direct.exists()) { Club club = direct.toObject(Club.class); normalizeClub(club, direct); return club; }
+            }
+            if (userId != null && !userId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("adminUserId", userId.trim()).limit(1).get().get().getDocuments()) {
+                    Club club = doc.toObject(Club.class); normalizeClub(club, doc); return club;
+                }
+            }
+            if (email != null && !email.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("email", email.trim()).limit(1).get().get().getDocuments()) {
+                    Club club = doc.toObject(Club.class); normalizeClub(club, doc); return club;
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Could not resolve club for authenticated admin", e);
+        }
+        return null;
+    }
+
     public Club findByName(String name) {
         if (name == null || name.trim().isEmpty()) return null;
         String target = name.trim();
@@ -104,6 +131,12 @@ public class ClubDAO extends BaseDAO {
             if (club.getStatus() == null || club.getStatus().isBlank()) {
                 club.setStatus("Approved");
             }
+            if (club.getAffiliationStatus() == null || club.getAffiliationStatus().isBlank()) {
+                club.setAffiliationStatus(club.getStatus());
+            }
+            if (club.getCreatedAt() == null || club.getCreatedAt().isBlank()) {
+                club.setCreatedAt(LocalDateTime.now().toString());
+            }
             getFirestore().collection(COLLECTION_NAME).document(docId).set(club, SetOptions.merge()).get();
             logger.info("Saved club in Firestore: {}", docId);
             return true;
@@ -111,6 +144,33 @@ public class ClubDAO extends BaseDAO {
             logger.error("Error saving club: {}", club.getClubName(), e);
             return false;
         }
+    }
+
+    public boolean saveClub(Club club, String originalDocumentId) {
+        if (!saveClub(club)) {
+            return false;
+        }
+        if (originalDocumentId != null
+                && !originalDocumentId.isBlank()
+                && !originalDocumentId.trim().equals(club.getClubName().trim())) {
+            try {
+                getFirestore().collection(COLLECTION_NAME).document(originalDocumentId.trim()).delete().get();
+            } catch (Exception e) {
+                logger.error("Saved renamed club but could not remove old document: {}", originalDocumentId, e);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean renewAffiliation(Club club, LocalDate renewalDate) {
+        if (club == null || renewalDate == null) {
+            return false;
+        }
+        club.setRenewalDate(renewalDate.toString());
+        club.setAffiliationStatus("Affiliated");
+        club.setStatus("Active");
+        return saveClub(club);
     }
 
     public boolean update(Club club) {
@@ -161,6 +221,12 @@ public class ClubDAO extends BaseDAO {
         }
         if (c.getStatus() == null || c.getStatus().isBlank()) {
             c.setStatus("Approved");
+        }
+        if (c.getAffiliationStatus() == null || c.getAffiliationStatus().isBlank()) {
+            c.setAffiliationStatus(c.getStatus());
+        }
+        if (c.getCity() == null || c.getCity().isBlank()) {
+            c.setCity(c.getLocation());
         }
     }
 }

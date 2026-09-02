@@ -202,8 +202,6 @@ public class MyPerformance {
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:12;" +
-                "-fx-border-color:#E7C7BF;" +
-                "-fx-border-width:1;" +
                 "-fx-padding:0 18 0 20;" +
                 "-fx-cursor:hand;"
         );
@@ -213,8 +211,6 @@ public class MyPerformance {
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:12;" +
-                "-fx-border-color:#E7C7BF;" +
-                "-fx-border-width:1;" +
                 "-fx-padding:0 18 0 20;" +
                 "-fx-cursor:hand;"
         ));
@@ -224,8 +220,6 @@ public class MyPerformance {
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:12;" +
-                "-fx-border-color:#E7C7BF;" +
-                "-fx-border-width:1;" +
                 "-fx-padding:0 18 0 20;" +
                 "-fx-cursor:hand;"
         ));
@@ -276,7 +270,7 @@ public class MyPerformance {
 
         VBox heading = new VBox(8, titleGroup, subtitle);
 
-        Label ratingValue = new Label(performance == null ? "0.0" : String.valueOf(performance.getRating()));
+        Label ratingValue = new Label(performance == null ? "0.00" : String.valueOf(performance.getRating()));
         VBox ratingBox = createStatBox("★", "MATCH RATING", ratingValue, "#FCE7F3", "#E85D75");
 
         Label fitnessValue = new Label(performance == null ? "Not Rated" : performance.getAttendance());
@@ -342,8 +336,8 @@ public class MyPerformance {
 
         root.setCenter(scrollPane);
 
-        Scene myPerformanceScene = new Scene(root, 1920, 1080);
-        Login.loginStage.setMaximized(true);
+        Scene myPerformanceScene = new Scene(root, 1440, 850);
+        
 
         scene = myPerformanceScene;
         return scene;

@@ -126,7 +126,7 @@ public class CoachProfile {
         performanceButton.setOnAction(e -> callBackPerformance.run());
         notificationsButton.setOnAction(e -> callBackNotifications.run());
         profileButton.setOnAction(e -> callBackProfile.run());
-        clubRequestButton.setOnAction(e -> Login.loginStage.setScene(new ClubRequest().getClubRequestScene(callBackDashboard)));
+        clubRequestButton.setOnAction(e -> com.footballmanager.util.NavigationManager.getInstance().navigate(new ClubRequest().getClubRequestScene(callBackDashboard)));
         logoutButton.setOnAction(e -> callBackLogin.run());
 
         Region sidebarSpacer = new Region();
@@ -232,7 +232,7 @@ public class CoachProfile {
         scrollPane.setStyle("-fx-background-color:#FAF8F5;-fx-padding:0;");
         root.setCenter(scrollPane);
 
-        return new Scene(root, 1920, 1080);
+        return new Scene(root, 1440, 850);
     }
 
     private void addInfoRow(GridPane infoGrid, int col, int row, String labelText, String valueText) {

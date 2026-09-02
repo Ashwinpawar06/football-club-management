@@ -1,13 +1,19 @@
 package com.footballmanager.view;
 
-import com.footballmanager.controller.AuthController;
-import com.footballmanager.controller.FirestoreController;
-import com.footballmanager.controller.RoleUtil;
+import com.footballmanager.model.Role;
+import com.footballmanager.service.AuthService;
+import com.footballmanager.service.AuthService.AuthResult;
+import com.footballmanager.util.NavigationManager;
+import com.footballmanager.util.AssociationRoutes;
+import com.footballmanager.util.ClubAdminRoutes;
+import com.footballmanager.view.AssociationModuleView.Module;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -16,10 +22,12 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.geometry.Insets;
-import javafx.concurrent.Task;
 
 import java.util.Objects;
 
@@ -32,12 +40,17 @@ public class Login extends Application {
     public void start(Stage stage) {
 
         loginStage = stage;
+        NavigationManager.getInstance().initialize(stage);
 
-        Label title = new Label("Football Club Management");
+        Label title = new Label("Welcome back");
         title.setStyle(
-                "-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:#1E292B;");
+                "-fx-font-size:42px;-fx-font-weight:bold;-fx-text-fill:#252733;");
 
-        Label roleLabel = new Label("Select Role");
+        Label subtitle = new Label("Login to continue your sports journey");
+        subtitle.setStyle("-fx-font-size:17px;-fx-text-fill:#636675;");
+
+        Label roleLabel = new Label("SIGN IN AS");
+        roleLabel.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#2D303B;");
 
         MenuButton menu = new MenuButton("Select Role");
 
@@ -81,52 +94,48 @@ public class Login extends Application {
 
         TextField usernameField = new TextField();
 
-        usernameField.setPromptText("Email");
+        usernameField.setPromptText("Email or Username");
 
-        usernameField.setPrefSize(300, 40);
-        usernameField.setMaxSize(300, 40);
+        usernameField.setPrefSize(460, 64);
+        usernameField.setMaxSize(460, 64);
 
         PasswordField passwordField = new PasswordField();
 
         passwordField.setPromptText("Password");
 
-        passwordField.setPrefSize(300, 40);
-        passwordField.setMaxSize(300, 40);
+        passwordField.setPrefSize(460, 64);
+        passwordField.setMaxSize(460, 64);
 
         Button loginButton = new Button("Login");
 
-        loginButton.setPrefWidth(150);
-        loginButton.setPrefHeight(40);
+        loginButton.setPrefWidth(460);
+        loginButton.setPrefHeight(66);
 
         Button signUpButton = new Button("Sign Up");
 
-        menu.setPrefSize(300, 40);
-        menu.setMaxSize(300, 40);
-        menu.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-text-fill:#1E292B;");
-        usernameField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
-        passwordField.setStyle("-fx-background-color:#FFFFFF;-fx-border-color:#D9E3E2;-fx-border-radius:12;-fx-background-radius:12;-fx-prompt-text-fill:#7D8B8D;");
-        loginButton.setStyle("-fx-background-color:#167B82;-fx-text-fill:white;-fx-font-size:15px;-fx-font-weight:bold;-fx-background-radius:14;-fx-effect:dropshadow(gaussian, rgba(22,123,130,0.35), 8, 0.25, 0, 3);");
-        signUpButton.setStyle("-fx-background-color:#EEF3F1;-fx-text-fill:#167B82;-fx-font-size:13px;-fx-font-weight:bold;-fx-background-radius:12;-fx-border-color:#D7E3E2;-fx-border-width:1;");
+        menu.setPrefSize(460, 64);
+        menu.setMaxSize(460, 64);
+        menu.setStyle("-fx-background-color:#FFFDFC;-fx-border-color:#E8D8C8;-fx-border-radius:13;-fx-background-radius:13;-fx-text-fill:#292C36;-fx-font-size:16px;-fx-padding:0 14;");
+        usernameField.setStyle("-fx-background-color:#FFFDFC;-fx-border-color:#E8D8C8;-fx-border-radius:13;-fx-background-radius:13;-fx-prompt-text-fill:#96919A;-fx-text-fill:#292C36;-fx-font-size:16px;-fx-padding:0 15;");
+        passwordField.setStyle("-fx-background-color:#FFFDFC;-fx-border-color:#E8D8C8;-fx-border-radius:13;-fx-background-radius:13;-fx-prompt-text-fill:#96919A;-fx-text-fill:#292C36;-fx-font-size:16px;-fx-padding:0 15;");
+        loginButton.setText("→  Login");
+        loginButton.setStyle("-fx-background-color:linear-gradient(to right, #EE7909, #F08A14);-fx-text-fill:#FFFFFF;-fx-font-size:18px;-fx-font-weight:bold;-fx-background-radius:13;-fx-cursor:hand;-fx-effect:dropshadow(gaussian, rgba(222,112,0,0.25), 12, 0.2, 0, 4);");
+        signUpButton.setStyle("-fx-background-color:transparent;-fx-text-fill:#E97808;-fx-font-size:16px;-fx-font-weight:bold;-fx-underline:true;-fx-cursor:hand;");
 
-        Label lb = new Label("Didn't have an account?");
+        Label lb = new Label("New to the platform?");
 
         lb.setStyle(
-                "-fx-font-size:11px;-fx-text-fill:#167B82;-fx-font-weight:bold;");
+                "-fx-font-size:14px;-fx-text-fill:#363945;");
 
         Label messageLabel = new Label();
 
         messageLabel.setStyle(
-                "-fx-text-fill:red;-fx-font-size:12px;");
+                "-fx-text-fill:#C2414C;-fx-font-size:12px;");
 
         ////////////////////////////////////////////////////////////////////////
-        /// AUTH CONTROLLER
+        /// AUTHENTICATION SERVICE
 
-        AuthController controller = new AuthController();
-
-        ////////////////////////////////////////////////////////////////////////
-        /// FIRESTORE CONTROLLER
-
-        FirestoreController firestoreController = new FirestoreController();
+        AuthService authService = new AuthService();
 
         ////////////////////////////////////////////////////////////////////////
         /// SIGN UP BUTTON
@@ -135,7 +144,7 @@ public class Login extends Application {
 
             SignUp signUp = new SignUp();
 
-            Login.loginStage.setScene(
+            com.footballmanager.util.NavigationManager.getInstance().navigate(
                     signUp.getSignUpScene());
 
         });
@@ -174,147 +183,93 @@ public class Login extends Application {
             }
 
             loginButton.setDisable(true);
-            Task<String> loginTask = new Task<>() {
-                @Override
-                protected String call() {
-                    if (!controller.signIn(email, password)) {
-                        return "LOGIN_FAILED";
-                    }
-                    return firestoreController.getUserRole(
-                            AuthController.getLocalId(),
-                            AuthController.getIdToken());
-                }
-            };
-
-            loginTask.setOnSucceeded(taskEvent -> {
-                loginButton.setDisable(false);
-                String firebaseRole = loginTask.getValue();
-
-                if ("LOGIN_FAILED".equals(firebaseRole)) {
-                    String authError = AuthController.getLastErrorMessage();
-                    messageLabel.setText(authError == null || authError.isBlank()
-                            ? "Invalid email or password"
-                            : authError);
-                    return;
-                }
-
-                if (firebaseRole == null) {
-                    messageLabel.setText("Unable to load account role. Check your Firebase connection.");
-                    return;
-                }
-
-                if ("USER_PROFILE_NOT_FOUND".equals(firebaseRole)) {
-                    firebaseRole = selectedRole;
-                }
-
-                String canonicalSelectedRole = RoleUtil.normalizeRole(selectedRole);
-                String canonicalFirebaseRole = RoleUtil.normalizeRole(firebaseRole);
-
-                if (!canonicalSelectedRole.equals(canonicalFirebaseRole)) {
-                    messageLabel.setText("Selected role does not match account role");
-                    return;
-                }
-
-                messageLabel.setText("");
-
-                System.out.println(
-                        "Login Successfully");
-
-                System.out.println(
-                        "UID: " + AuthController.getLocalId());
-
-                System.out.println(
-                        "Email: " + AuthController.getEmail());
-
-                System.out.println(
-                        "Firestore Role: " + firebaseRole);
-
-                //////////////////////////////////////////////////////////////////
-                /// ROLE NAVIGATION
-
-                if (RoleUtil.normalizeRole(firebaseRole).equals(RoleUtil.normalizeRole("Sports Association Admin"))) {
-
-                    openSportsAssociationDashboard();
-
-                }
-
-                else if (RoleUtil.normalizeRole(firebaseRole).equals(RoleUtil.normalizeRole("Club Admin"))) {
-
-                    openClubAdminDashboard();
-
-                }
-
-                else if (RoleUtil.normalizeRole(firebaseRole).equals(RoleUtil.normalizeRole("Coach"))) {
-
-                    openCoachDashboard();
-
-                }
-
-                else if (RoleUtil.normalizeRole(firebaseRole).equals(RoleUtil.normalizeRole("Player"))) {
-
-                    openPlayerDashboard();
-
-                }
-
-                else {
-
-                    messageLabel.setText(
-                            "Invalid account role");
-
-                }
-
-            });
-            loginTask.setOnFailed(taskEvent -> {
-                loginButton.setDisable(false);
-                Throwable error = loginTask.getException();
-                messageLabel.setText("Login failed: " + (error == null ? "Firebase unavailable" : error.getMessage()));
-            });
-            Thread loginThread = new Thread(loginTask, "firebase-login");
-            loginThread.setDaemon(true);
-            loginThread.start();
+            messageLabel.setText("");
+            Role requestedRole = Role.fromString(selectedRole);
+            authService.signIn(email, password, requestedRole)
+                    .whenComplete((result, error) -> Platform.runLater(() -> {
+                        loginButton.setDisable(false);
+                        if (error != null) {
+                            messageLabel.setText("Login failed. Check your connection and try again.");
+                            return;
+                        }
+                        handleLoginResult(result, messageLabel);
+                    }));
         });
 
-        VBox loginBox = new VBox(
-                15,
-                title,
-                roleLabel,
-                menu,
-                usernameField,
-                passwordField,
-                loginButton,
-                messageLabel,
-                lb,
-                signUpButton);
+        Label emailLabel = new Label("EMAIL ADDRESS");
+        emailLabel.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#2D303B;");
+        Label passwordLabel = new Label("PASSWORD");
+        passwordLabel.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#2D303B;");
 
-        loginBox.setPrefSize(400, 450);
+        Label cardMark = new Label("⚽");
+        cardMark.setPrefSize(68, 68);
+        cardMark.setAlignment(Pos.CENTER);
+        cardMark.setStyle("-fx-border-color:#EE7909;-fx-border-radius:34;-fx-background-radius:34;-fx-text-fill:#2B2E37;-fx-font-size:27px;");
+        VBox cardBrand = new VBox(12, cardMark, title, subtitle);
+        cardBrand.setAlignment(Pos.CENTER);
 
-        loginBox.setMaxSize(400, 450);
+        CheckBox rememberMe = new CheckBox("Remember me");
+        rememberMe.setStyle("-fx-text-fill:#343741;-fx-font-size:14px;-fx-cursor:hand;");
+        Label forgotPassword = new Label("Forgot Password?");
+        forgotPassword.setStyle("-fx-text-fill:#E97808;-fx-font-size:14px;-fx-font-weight:bold;-fx-cursor:hand;");
+        Region optionGap = new Region();
+        HBox.setHgrow(optionGap, Priority.ALWAYS);
+        HBox optionsRow = new HBox(rememberMe, optionGap, forgotPassword);
+        optionsRow.setAlignment(Pos.CENTER_LEFT);
 
-        loginBox.setMinSize(400, 450);
+        VBox signUpRow = new VBox(2, lb, signUpButton);
+        signUpRow.setAlignment(Pos.CENTER);
 
-        loginBox.setPadding(
-                new Insets(30));
+        VBox loginBox = new VBox(10,
+                cardBrand,
+                spacer(10),
+                roleLabel, menu,
+                spacer(4),
+                emailLabel, usernameField,
+                spacer(4),
+                passwordLabel, passwordField,
+                spacer(8), optionsRow,
+                loginButton, messageLabel,
+                spacer(4), signUpRow);
+        loginBox.setPrefSize(610, 760);
+        loginBox.setMaxSize(610, 760);
+        loginBox.setPadding(new Insets(54, 74, 48, 74));
+        loginBox.setStyle("-fx-background-color:rgba(255,255,255,0.94);" +
+                "-fx-border-color:rgba(255,255,255,0.80);-fx-border-width:1;" +
+                "-fx-border-radius:30;-fx-background-radius:30;" +
+                "-fx-effect:dropshadow(gaussian, rgba(51,38,24,0.23), 28, 0.25, 0, 10);");
+        loginBox.setAlignment(Pos.CENTER_LEFT);
 
-        loginBox.setStyle(
-                "-fx-background-color:rgba(255,255,255,0.82);" +
-                        "-fx-border-color:rgba(22,123,130,0.25);" +
-                        "-fx-border-width:1;" +
-                        "-fx-border-radius:22;" +
-                        "-fx-background-radius:22;" +
-                        "-fx-effect:dropshadow(gaussian, rgba(30,41,43,0.18), 18, 0.25, 0, 6);");
+        Label brandMark = new Label("FC");
+        brandMark.setPrefSize(54, 54);
+        brandMark.setAlignment(Pos.CENTER);
+        brandMark.setStyle("-fx-background-color:#91D84A;-fx-background-radius:27;-fx-text-fill:#07111C;-fx-font-weight:bold;-fx-font-size:17px;");
+        Label brand = new Label("ClubFlow");
+        brand.setStyle("-fx-text-fill:white;-fx-font-size:20px;-fx-font-weight:bold;");
+        HBox brandRow = new HBox(12, brandMark, brand);
+        brandRow.setAlignment(Pos.CENTER_LEFT);
 
-        loginBox.setAlignment(
-                Pos.CENTER);
+        Label heroTitle = new Label("PLAY.\nCOMPETE.\nWIN.");
+        heroTitle.setStyle("-fx-text-fill:white;-fx-font-size:43px;-fx-font-weight:bold;-fx-line-spacing:-8px;");
+        Label heroText = new Label("Build stronger teams. Track performance.\nManage every moment of your club.");
+        heroText.setStyle("-fx-text-fill:rgba(255,255,255,0.76);-fx-font-size:16px;-fx-line-spacing:3px;");
+        Label status = new Label("●   CLUB MANAGEMENT, SIMPLIFIED");
+        status.setText("CLUB MANAGEMENT, SIMPLIFIED");
+        status.setStyle("-fx-text-fill:#A7DE51;-fx-font-size:11px;-fx-font-weight:bold;");
+        VBox hero = new VBox(22, brandRow, spacer(85), heroTitle, heroText, spacer(38), status);
+        hero.setMaxWidth(500);
+        hero.setPadding(new Insets(58, 66, 58, 66));
+        hero.setAlignment(Pos.TOP_LEFT);
 
         StackPane root = new StackPane();
 
         ImageView img = new ImageView();
 
-        var imageUrl = Login.class.getResource("/asset/images/mainpage.png");
+        var imageUrl = Login.class.getResource("/asset/images/ChatGPT Image Sep 1, 2026, 11_00_15 AM.png");
         if (imageUrl != null) {
             img.setImage(new Image(Objects.requireNonNull(imageUrl).toExternalForm()));
         } else {
-            System.err.println("Missing login background image: /asset/images/mainpage.png");
+            System.err.println("Missing login background image: /asset/images/ChatGPT Image Sep 1, 2026, 11_00_15 AM.png");
         }
 
         img.fitWidthProperty().bind(
@@ -325,22 +280,87 @@ public class Login extends Application {
 
         img.setPreserveRatio(false);
 
-        root.getChildren().addAll(
-                img,
-                loginBox);
+        StackPane lightOverlay = new StackPane();
+        lightOverlay.setStyle("-fx-background-color:rgba(255,251,246,0.52);");
+        StackPane.setAlignment(loginBox, Pos.CENTER);
+        root.getChildren().addAll(img, lightOverlay, loginBox);
 
         loginScene = new Scene(
                 root,
-                1920,
-                1080);
+                1440,
+                850);
 
-        loginStage.setScene(
-                loginScene);
-
-        loginStage.setMaximized(true);
+        NavigationManager.getInstance().registerLoginScene(loginScene);
+        configureAssociationRoutes();
+        configureClubAdminRoutes();
+        Scene splashScene = new StartupSplash(() -> NavigationManager.getInstance().showLogin()).getScene();
+        NavigationManager.getInstance().navigate(splashScene);
 
         loginStage.show();
 
+    }
+
+    private void handleLoginResult(AuthResult result, Label messageLabel) {
+        if (result == null || !result.successful()) {
+            messageLabel.setText(result == null ? "Login failed." : result.message());
+            return;
+        }
+
+        messageLabel.setText("");
+        switch (result.role()) {
+            case ASSOCIATION_ADMIN, SUPER_ADMIN -> openSportsAssociationDashboard();
+            case CLUB_ADMIN -> openClubAdminModule(ClubAdminPortalView.Module.DASHBOARD);
+            case COACH -> openCoachDashboard();
+            case PLAYER -> openPlayerDashboard();
+        }
+    }
+
+    private void returnToLogin() {
+        NavigationManager.getInstance().showLogin();
+    }
+
+    private void configureAssociationRoutes() {
+        AssociationRoutes.register(AssociationRoutes.DASHBOARD, this::openSportsAssociationDashboard);
+        AssociationRoutes.register(AssociationRoutes.CLUBS, this::openClubs);
+        AssociationRoutes.register(AssociationRoutes.TOURNAMENTS, this::openTournaments);
+        AssociationRoutes.register(AssociationRoutes.PLAYERS, () -> openAssociationModule(Module.PLAYERS));
+        AssociationRoutes.register(AssociationRoutes.MATCHES, () -> openAssociationModule(Module.MATCHES));
+        AssociationRoutes.register(AssociationRoutes.APPROVALS, () -> openAssociationModule(Module.APPROVALS));
+        AssociationRoutes.register(AssociationRoutes.REPORTS, () -> openAssociationModule(Module.REPORTS));
+        AssociationRoutes.register(AssociationRoutes.NOTIFICATIONS, this::openAssociationNotifications);
+        AssociationRoutes.register(AssociationRoutes.LOGOUT, this::returnToLogin);
+    }
+
+    private void configureClubAdminRoutes() {
+        ClubAdminRoutes.register(ClubAdminRoutes.DASHBOARD, () -> openClubAdminModule(ClubAdminPortalView.Module.DASHBOARD));
+        ClubAdminRoutes.register(ClubAdminRoutes.PLAYERS, () -> openClubAdminModule(ClubAdminPortalView.Module.PLAYERS));
+        ClubAdminRoutes.register(ClubAdminRoutes.TEAMS, () -> openClubAdminModule(ClubAdminPortalView.Module.TEAMS));
+        ClubAdminRoutes.register(ClubAdminRoutes.COACHES, () -> openClubAdminModule(ClubAdminPortalView.Module.COACHES));
+        ClubAdminRoutes.register(ClubAdminRoutes.FEES, () -> openClubAdminModule(ClubAdminPortalView.Module.FEES));
+        ClubAdminRoutes.register(ClubAdminRoutes.TOURNAMENTS, () -> openClubAdminModule(ClubAdminPortalView.Module.TOURNAMENTS));
+        ClubAdminRoutes.register(ClubAdminRoutes.OPERATIONS, () -> openClubAdminModule(ClubAdminPortalView.Module.OPERATIONS));
+        ClubAdminRoutes.register(ClubAdminRoutes.NOTIFICATIONS, () -> openClubAdminModule(ClubAdminPortalView.Module.NOTIFICATIONS));
+        ClubAdminRoutes.register(ClubAdminRoutes.PROFILE, () -> openClubAdminModule(ClubAdminPortalView.Module.PROFILE));
+        ClubAdminRoutes.register(ClubAdminRoutes.LOGOUT, this::returnToLogin);
+    }
+
+    private void openClubAdminModule(ClubAdminPortalView.Module module) {
+        NavigationManager.getInstance().navigate(new ClubAdminPortalView().getScene(module), Role.CLUB_ADMIN);
+    }
+
+    private void openAssociationModule(Module module) {
+        AssociationModuleView view = new AssociationModuleView();
+        NavigationManager.getInstance().navigate(
+                view.getScene(module),
+                Role.ASSOCIATION_ADMIN,
+                Role.SUPER_ADMIN);
+    }
+
+    private Region spacer(double height) {
+        Region region = new Region();
+        region.setMinHeight(height);
+        region.setPrefHeight(height);
+        return region;
     }
 
     ////////////////////////////////////////////////////////////////////////
@@ -354,8 +374,7 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
@@ -391,12 +410,14 @@ public class Login extends Application {
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 dashboard.getDashboardScene(
                         callBackLogin,
                         callBackClubs,
                         callBackTournaments,
-                        callBackNotifications));
+                        callBackNotifications),
+                Role.ASSOCIATION_ADMIN,
+                Role.SUPER_ADMIN);
 
     }
 
@@ -438,13 +459,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 notifications.getNotificationsScene(
                         callBackDashboard,
                         callBackClubs,
@@ -491,14 +512,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 clubs.getClubsScene(
                         callBackDashboard,
                         callBackTournaments,
@@ -545,14 +565,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 tournaments.getTournamentsScene(
                         callBackDashboard,
                         callBackClubs,
@@ -582,8 +601,7 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
@@ -625,13 +643,14 @@ public class Login extends Application {
             }
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 dashboard.getDashboardScene(
                         callBackDashboard,
                         callBackLogin,
                         callBackCoaches,
                         callBackPlayers,
-                        callBackNotifications));
+                        callBackNotifications),
+                Role.CLUB_ADMIN);
 
     }
 
@@ -659,12 +678,12 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(
-                notifications.getNotificationsScene(
+        NavigationManager.getInstance().navigate(
+                notifications.getClubAdminNotificationsScene(
                         callBackDashboard,
                         callBackCoaches,
                         callBackPlayers,
@@ -715,14 +734,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 coaches.getCoachesScene(
                         callBackDashboard,
                         callBackCoaches,
@@ -776,14 +794,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 players.getPlayersScene(
                         callBackDashboard,
                         callBackCoaches,
@@ -838,11 +855,11 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 dashboard.getDashboardScene(
                         callBackDashboard,
                         callBackTournament,
@@ -850,7 +867,8 @@ public class Login extends Application {
                         callBackLogin,
                         callBackAttendance,
                         callBackProfile,
-                        callBackNotifications));
+                        callBackNotifications),
+                Role.COACH);
 
     }
 
@@ -889,7 +907,7 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
@@ -899,7 +917,7 @@ public class Login extends Application {
             }
         };
 
-        loginStage.setScene(profile.getProfileScene(
+        NavigationManager.getInstance().navigate(profile.getProfileScene(
                 callBackDashboard,
                 callBackAttendance,
                 callBackTournament,
@@ -938,7 +956,7 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
@@ -948,7 +966,7 @@ public class Login extends Application {
             }
         };
 
-        loginStage.setScene(notifications.getNotificationsScene(
+        NavigationManager.getInstance().navigate(notifications.getNotificationsScene(
                 callBackDashboard,
                 callBackTournament,
                 callBackPerformance,
@@ -999,11 +1017,11 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(tournaments.getTournamentScene(
+        NavigationManager.getInstance().navigate(tournaments.getTournamentScene(
                 callBackDashboard,
                 callBackTournament,
                 callBackPerformance,
@@ -1055,11 +1073,11 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 attendance.getAttendanceScene(
                         callBackDashboard,
                         callBackAttendance,
@@ -1113,11 +1131,11 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 performance.getPerformanceScene(
                         callBackDashboard,
                         callBackAttendance,
@@ -1192,14 +1210,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 dashboard.getDashboardScene(
                         callBackDashboard,
                         callBackMyPerformance,
@@ -1208,7 +1225,8 @@ public class Login extends Application {
                         callBackAttendance,
                         "Overview",
                         callBackNotifications,
-                        callBackTournaments));
+                        callBackTournaments),
+                Role.PLAYER);
 
     }
 
@@ -1254,11 +1272,11 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
-        loginStage.setScene(attendanceDashboard.getDashboardScene(
+        NavigationManager.getInstance().navigate(attendanceDashboard.getDashboardScene(
                 callBackDashboard,
                 callBackMyPerformance,
                 callBackProfile,
@@ -1329,14 +1347,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 myPerformance.getMyPerformanceScene(
                         callBackDashboard,
                         callBackMyPerformance,
@@ -1408,14 +1425,13 @@ public class Login extends Application {
 
             public void run() {
 
-                loginStage.setScene(
-                        loginScene);
+                returnToLogin();
 
             }
 
         };
 
-        loginStage.setScene(
+        NavigationManager.getInstance().navigate(
                 profile.getProfileScene(
                         callBackDashboard,
                         callBackMyPerformance,
@@ -1456,7 +1472,7 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
@@ -1466,7 +1482,7 @@ public class Login extends Application {
             }
         };
 
-        loginStage.setScene(tournaments.getTournamentScene(
+        NavigationManager.getInstance().navigate(tournaments.getTournamentScene(
                 callBackDashboard,
                 callBackMyPerformance,
                 callBackAttendance,
@@ -1504,7 +1520,7 @@ public class Login extends Application {
 
         Runnable callBackLogin = new Runnable() {
             public void run() {
-                loginStage.setScene(loginScene);
+                returnToLogin();
             }
         };
 
@@ -1514,7 +1530,7 @@ public class Login extends Application {
             }
         };
 
-        loginStage.setScene(notifications.getNotificationsScene(
+        NavigationManager.getInstance().navigate(notifications.getNotificationsScene(
                 callBackDashboard,
                 callBackMyPerformance,
                 callBackAttendance,
