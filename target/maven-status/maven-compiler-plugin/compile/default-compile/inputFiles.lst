@@ -20,6 +20,7 @@ C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\ja
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\AuditLogDAO.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\BaseDAO.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubDAO.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubJoinRequestDAO.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubOperationDAO.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\ClubRequestDAO.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\dao\CoachDAO.java
@@ -43,6 +44,7 @@ C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\ja
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\BowlingFigure.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Club.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\ClubAdminDash.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\ClubJoinRequest.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\ClubOperation.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Coach.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\model\Location.java
@@ -83,6 +85,7 @@ C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\ja
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubAdminDashboard.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubAdminNotifications.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubAdminPortalView.java
+C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubJoinRequestView.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\ClubRequest.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\Clubs.java
 C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\main\java\com\footballmanager\view\CoachDashboard.java

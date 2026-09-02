@@ -33,6 +33,13 @@ public class Notifications {
     }
 
     protected List<com.footballmanager.model.NotificationItem> getFilteredNotifications() {
+        com.footballmanager.util.SessionManager.Session session =
+                com.footballmanager.util.SessionManager.getInstance().getCurrentSession().orElse(null);
+        if (session != null && session.userId() != null && !session.userId().isBlank()) {
+            return com.footballmanager.controller.NotificationController.filterPlayerNotifications(
+                    new com.footballmanager.dao.NotificationDAO().getNotificationItemsForUser(session.userId())
+            );
+        }
         return com.footballmanager.controller.NotificationController.filterPlayerNotifications(
                 com.footballmanager.controller.NotificationController.getNotifications()
         );

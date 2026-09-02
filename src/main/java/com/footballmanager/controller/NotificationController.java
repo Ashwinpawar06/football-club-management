@@ -96,7 +96,9 @@ public class NotificationController {
             String normalizedType = type.trim();
             if ("Club Request Sent".equals(normalizedType)
                     || "Club Request Approved".equals(normalizedType)
-                    || "Club Request Rejected".equals(normalizedType)) {
+                    || "Club Request Rejected".equals(normalizedType)
+                    || "JOIN_REQUEST_APPROVED".equals(normalizedType)
+                    || "JOIN_REQUEST_REJECTED".equals(normalizedType)) {
                 filtered.add(item);
             } else if ("Player Request Approved".equals(normalizedType)) {
                 filtered.add(copyWithType(item, "Club Request Approved"));

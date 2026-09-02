@@ -216,6 +216,7 @@ public class ClubDAO extends BaseDAO {
     }
 
     private void normalizeClub(Club c, DocumentSnapshot doc) {
+        c.setDocumentId(doc.getId());
         if (c.getClubName() == null || c.getClubName().isBlank()) {
             c.setClubName(doc.getId());
         }

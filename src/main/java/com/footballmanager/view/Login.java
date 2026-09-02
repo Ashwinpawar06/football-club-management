@@ -6,6 +6,7 @@ import com.footballmanager.service.AuthService.AuthResult;
 import com.footballmanager.util.NavigationManager;
 import com.footballmanager.util.AssociationRoutes;
 import com.footballmanager.util.ClubAdminRoutes;
+import com.footballmanager.util.SessionManager;
 import com.footballmanager.view.AssociationModuleView.Module;
 
 import javafx.application.Application;
@@ -310,9 +311,23 @@ public class Login extends Application {
         switch (result.role()) {
             case ASSOCIATION_ADMIN, SUPER_ADMIN -> openSportsAssociationDashboard();
             case CLUB_ADMIN -> openClubAdminModule(ClubAdminPortalView.Module.DASHBOARD);
-            case COACH -> openCoachDashboard();
-            case PLAYER -> openPlayerDashboard();
+            case COACH -> {
+                if (SessionManager.getInstance().requireSession().clubId().isBlank()) openClubSelectionRequest();
+                else openCoachDashboard();
+            }
+            case PLAYER -> {
+                if (SessionManager.getInstance().requireSession().clubId().isBlank()) openClubSelectionRequest();
+                else openPlayerDashboard();
+            }
         }
+    }
+
+    private void openClubSelectionRequest() {
+        SessionManager.Session current = SessionManager.getInstance().requireSession();
+        ClubJoinRequestView view = new ClubJoinRequestView(current.userId(), current.name(), current.email(), current.role(),
+                () -> NavigationManager.getInstance().showLogin());
+        SessionManager.getInstance().clearSession();
+        NavigationManager.getInstance().navigate(view.getScene());
     }
 
     private void returnToLogin() {

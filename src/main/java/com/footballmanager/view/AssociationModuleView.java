@@ -8,12 +8,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 import com.footballmanager.dao.ClubDAO;
+import com.footballmanager.dao.ClubJoinRequestDAO;
 import com.footballmanager.dao.CoachDAO;
 import com.footballmanager.dao.MatchDAO;
 import com.footballmanager.dao.PaymentDAO;
 import com.footballmanager.dao.PlayerDAO;
 import com.footballmanager.dao.TournamentDAO;
 import com.footballmanager.model.Match;
+import com.footballmanager.model.ClubJoinRequest;
 import com.footballmanager.model.Payment;
 import com.footballmanager.model.Playermodel;
 import com.footballmanager.util.AssociationRoutes;
@@ -47,6 +49,7 @@ public class AssociationModuleView {
 
     private final PlayerDAO playerDAO = new PlayerDAO();
     private final MatchDAO matchDAO = new MatchDAO();
+    private final ClubJoinRequestDAO joinRequestDAO = new ClubJoinRequestDAO();
     private final LoadingOverlay loader = new LoadingOverlay("Loading data…");
 
     public Scene getScene(Module module) {
@@ -150,6 +153,15 @@ public class AssociationModuleView {
                         || player.getRequestStatus().isBlank()
                         || "Pending".equalsIgnoreCase(player.getRequestStatus()));
         table.setItems(filtered);
+        TableView<ClubJoinRequest> joinTable = new TableView<>();
+        joinTable.getStyleClass().add("modern-table");
+        joinTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        joinTable.setPlaceholder(new Label("No Player/Coach club requests."));
+        joinTable.getColumns().addAll(
+                column("NAME", "requesterName"), column("ROLE", "requesterRole"),
+                column("CLUB", "clubName"), column("STATUS", "status"), column("CREATED", "createdAt"));
+        javafx.collections.ObservableList<ClubJoinRequest> joinRequests = FXCollections.observableArrayList();
+        joinTable.setItems(joinRequests);
         Button approve = action("Approve", true);
         Button reject = action("Reject", false);
         Button refresh = action("Refresh", false);
@@ -157,10 +169,14 @@ public class AssociationModuleView {
         reject.setOnAction(event -> updatePlayer(table.getSelectionModel().getSelectedItem(), "Rejected", "Inactive", requests));
         refresh.setOnAction(event -> loadPlayers(requests));
         VBox content = page("Approvals",
-                "Review pending player registrations; club, tournament, and transfer approvals will share this queue",
-                refresh, table, new HBox(10, approve, reject));
+                "Review association registrations and monitor Player/Coach club decisions",
+                new Label("Association Player Registrations"), refresh, table, new HBox(10, approve, reject),
+                new Label("Club Join Request Decisions"), joinTable);
         center.getChildren().addAll(content, loader);
         loadPlayers(requests);
+        CompletableFuture.supplyAsync(joinRequestDAO::findAll).whenComplete((items, error) -> Platform.runLater(() -> {
+            if (error == null) joinRequests.setAll(items);
+        }));
     }
 
     private void buildReports(StackPane center) {

@@ -4,6 +4,7 @@ import com.footballmanager.controller.AuthController;
 import com.footballmanager.controller.CoachController;
 import com.footballmanager.controller.FirestoreController;
 import com.footballmanager.controller.PlayerController;
+import com.footballmanager.model.Role;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -316,9 +317,15 @@ public class SignUp {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 //// GO BACK TO LOGIN
 
-                    com.footballmanager.util.NavigationManager.getInstance().navigate(
-                            Login.loginScene
-                    );
+                    if ("Player".equals(selectedRole) || "Coach".equals(selectedRole)) {
+                        Role role = Role.fromString(selectedRole);
+                        ClubJoinRequestView requestView = new ClubJoinRequestView(
+                                AuthController.getLocalId(), name, AuthController.getEmail(), role,
+                                () -> com.footballmanager.util.NavigationManager.getInstance().showLogin());
+                        com.footballmanager.util.NavigationManager.getInstance().navigate(requestView.getScene());
+                    } else {
+                        com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene);
+                    }
 
                     
 

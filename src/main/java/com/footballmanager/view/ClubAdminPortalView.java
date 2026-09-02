@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 
 import com.footballmanager.dao.ClubDAO;
 import com.footballmanager.dao.ClubOperationDAO;
+import com.footballmanager.dao.ClubJoinRequestDAO;
 import com.footballmanager.dao.CoachDAO;
 import com.footballmanager.dao.MatchDAO;
 import com.footballmanager.dao.MembershipDAO;
@@ -25,6 +26,7 @@ import com.footballmanager.dao.TeamDAO;
 import com.footballmanager.dao.TournamentDAO;
 import com.footballmanager.model.Club;
 import com.footballmanager.model.ClubOperation;
+import com.footballmanager.model.ClubJoinRequest;
 import com.footballmanager.model.Coach;
 import com.footballmanager.model.Match;
 import com.footballmanager.model.Membership;
@@ -83,6 +85,7 @@ public final class ClubAdminPortalView {
     private final MembershipPlanDAO membershipPlanDAO = new MembershipPlanDAO();
     private final NotificationDAO notifications = new NotificationDAO();
     private final ClubOperationDAO operations = new ClubOperationDAO();
+    private final ClubJoinRequestDAO joinRequests = new ClubJoinRequestDAO();
     private final LoadingOverlay loader = new LoadingOverlay("Loading club data...");
     private final StackPane body = new StackPane();
     private final SessionManager.Session session = SessionManager.getInstance().requireSession();
@@ -169,13 +172,16 @@ public final class ClubAdminPortalView {
     }
 
     private void playerPage() {
-        load(() -> players.getPlayersForClub(clubId(), clubName()), list -> {
+        load(() -> new Object[] { players.getPlayersForClub(clubId(), clubName()), joinRequests.findForClub(clubId(), clubName()) }, result -> {
+            @SuppressWarnings("unchecked") List<Playermodel> list = (List<Playermodel>) result[0];
+            @SuppressWarnings("unchecked") List<ClubJoinRequest> requests = (List<ClubJoinRequest>) result[1];
             TextField search = search("Search player, email, team, status");
             FlowPane cards = cardsPane();
             Runnable paint = () -> paintPlayers(cards, list, search.getText());
             search.textProperty().addListener((o,a,b) -> paint.run()); paint.run();
             show(page("Players", "Full player profiles, team assignment, search, and active status",
                     new HBox(10, search, action("Add Player", () -> editPlayer(null), true)),
+                    requestSection(requests, "PLAYER", Module.PLAYERS),
                     emptyOr(cards, list, "No players found")));
         });
     }
@@ -192,12 +198,15 @@ public final class ClubAdminPortalView {
     }
 
     private void coachPage() {
-        load(() -> coaches.findForClub(clubId(), clubName()), list -> {
+        load(() -> new Object[] { coaches.findForClub(clubId(), clubName()), joinRequests.findForClub(clubId(), clubName()) }, result -> {
+            @SuppressWarnings("unchecked") List<Coach> list = (List<Coach>) result[0];
+            @SuppressWarnings("unchecked") List<ClubJoinRequest> requests = (List<ClubJoinRequest>) result[1];
             TextField search = search("Search coach, specialization, team"); FlowPane cards = cardsPane();
             Runnable paint = () -> paintCoaches(cards, list, search.getText());
             search.textProperty().addListener((o,a,b) -> paint.run()); paint.run();
             show(page("Coaches", "Complete coach profiles, qualifications, teams, and active status",
-                    new HBox(10, search, action("Add Coach", () -> editCoach(null), true)), emptyOr(cards, list, "No coaches found")));
+                    new HBox(10, search, action("Add Coach", () -> editCoach(null), true)),
+                    requestSection(requests, "COACH", Module.COACHES), emptyOr(cards, list, "No coaches found")));
         });
     }
 
@@ -259,11 +268,31 @@ public final class ClubAdminPortalView {
     }
 
     private void notificationPage() {
-        load(() -> notifications.getNotificationItemsForClub(clubId()), list -> {
+        load(() -> new Object[] { notifications.getNotificationItemsForClub(clubId()), joinRequests.findForClub(clubId(), clubName()) }, result -> {
+            @SuppressWarnings("unchecked") List<NotificationItem> list = (List<NotificationItem>) result[0];
+            @SuppressWarnings("unchecked") List<ClubJoinRequest> requests = (List<ClubJoinRequest>) result[1];
             VBox cards = new VBox(12);
             list.forEach(n -> cards.getChildren().add(entityCard(n.getTitle(), safe(n.getType()), n.getMessage(), safe(n.getTime()), null)));
-            show(page("Notifications", "Club updates and action reminders", emptyOr(cards, list, "No notifications")));
+            show(page("Notifications", "Player and Coach requests, decisions, and club updates",
+                    requestSection(requests, "", Module.NOTIFICATIONS), emptyOr(cards, list, "No notifications")));
         });
+    }
+
+    private VBox requestSection(List<ClubJoinRequest> requests, String role, Module returnTo) {
+        FlowPane cards = cardsPane();
+        requests.stream().filter(request -> "Pending".equalsIgnoreCase(request.getStatus()))
+                .filter(request -> role.isBlank() || role.equalsIgnoreCase(request.getRequesterRole()))
+                .forEach(request -> cards.getChildren().add(entityCard(request.getRequesterName(), request.getRequesterRole(),
+                        request.getRequesterEmail(), "Request: " + request.getStatus(),
+                        new HBox(8, action("Approve", () -> decideRequest(request, "Approved", returnTo), true),
+                                action("Reject", () -> decideRequest(request, "Rejected", returnTo), false)))));
+        Node content = cards.getChildren().isEmpty() ? new Label("No pending " + (role.isBlank() ? "" : role.toLowerCase() + " ") + "requests") : cards;
+        return section("Pending Join Requests", "Approve or reject direct signup requests", content);
+    }
+
+    private void decideRequest(ClubJoinRequest request, String decision, Module returnTo) {
+        if (!confirm(decision + " " + request.getRequesterName() + "?")) return;
+        saveAsync(() -> joinRequests.decide(request, decision), returnTo, request.getRequesterRole() + " request " + decision.toLowerCase());
     }
 
     private void clubProfilePage() {

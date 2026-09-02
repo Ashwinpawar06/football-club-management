@@ -5,6 +5,7 @@ package com.footballmanager.model;
  */
 public class Club {
 
+    private String documentId;
     private int clubId;
     private int associationId;
     private String associationName;
@@ -70,6 +71,9 @@ public class Club {
     public int getClubId() {
         return clubId;
     }
+
+    public String getDocumentId() { return documentId; }
+    public void setDocumentId(String documentId) { this.documentId = documentId; }
 
     public void setClubId(int clubId) {
         this.clubId = clubId;

@@ -1,5 +1,7 @@
 package com.footballmanager.model;
 
+import com.google.cloud.Timestamp;
+
 public class NotificationItem {
 
     private String title;
@@ -7,8 +9,12 @@ public class NotificationItem {
     private String type;
     private String time;
     private String accentColor;
+    private String notificationId;
+    private String userId;
     private String clubId;
     private String targetRole;
+    private boolean isRead;
+    private Timestamp createdAt;
 
     public NotificationItem() {
     }
@@ -60,8 +66,16 @@ public class NotificationItem {
     public void setAccentColor(String accentColor) {
         this.accentColor = accentColor;
     }
+    public String getNotificationId() { return notificationId; }
+    public void setNotificationId(String notificationId) { this.notificationId = notificationId; }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
     public String getClubId() { return clubId; }
     public void setClubId(String clubId) { this.clubId = clubId; }
     public String getTargetRole() { return targetRole; }
     public void setTargetRole(String targetRole) { this.targetRole = targetRole; }
+    public boolean getIsRead() { return isRead; }
+    public void setIsRead(boolean read) { isRead = read; }
+    public Timestamp getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 }
