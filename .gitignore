@@ -1,0 +1,13 @@
+# Maven output
+target/
+
+# Local Firebase credentials must never be committed
+src/main/resources/*firebase-adminsdk*.json
+firebase-credentials*.json
+
+# IDE and operating-system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
