@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.footballmanager.model.Notification;
 import com.footballmanager.model.NotificationItem;
+import com.footballmanager.model.Tournament;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
@@ -47,6 +48,39 @@ public class NotificationDAO extends BaseDAO {
         } catch(Exception e){logger.error("Error saving scoped notification",e);return false;}
     }
 
+    /** Creates one broadcast notification that every Club Admin can read. */
+    public boolean notifyClubsAboutTournament(Tournament tournament) {
+        if (tournament == null || tournament.getName() == null || tournament.getName().isBlank()) return false;
+        try {
+            String notificationId = tournamentNotificationId(tournament.getName());
+            getFirestore().collection(COLLECTION_NAME).document(notificationId)
+                    .set(tournamentNotificationData(tournament, notificationId), SetOptions.merge()).get();
+            return true;
+        } catch (Exception e) {
+            logger.error("Could not notify clubs about tournament {}", tournament.getName(), e);
+            return false;
+        }
+    }
+
+    /** Backfills announcements for tournaments created before broadcast notifications were enabled. */
+    public boolean ensureTournamentAnnouncements(List<Tournament> tournaments) {
+        if (tournaments == null) return true;
+        boolean successful = true;
+        for (Tournament tournament : tournaments) {
+            if (tournament == null || tournament.getName() == null || tournament.getName().isBlank()) continue;
+            try {
+                String id = tournamentNotificationId(tournament.getName());
+                if (!getFirestore().collection(COLLECTION_NAME).document(id).get().get().exists()) {
+                    successful &= notifyClubsAboutTournament(tournament);
+                }
+            } catch (Exception e) {
+                logger.error("Could not ensure tournament announcement", e);
+                successful = false;
+            }
+        }
+        return successful;
+    }
+
     public List<NotificationItem> getNotificationItems() {
         List<NotificationItem> list = new ArrayList<>();
         try {
@@ -65,16 +99,51 @@ public class NotificationDAO extends BaseDAO {
     }
 
     public List<NotificationItem> getNotificationItemsForClub(String clubId) {
-        List<NotificationItem> list = new ArrayList<>();
-        if (clubId == null || clubId.isBlank()) return list;
+        Map<String, NotificationItem> unique = new LinkedHashMap<>();
         try {
+            if (clubId != null && !clubId.isBlank()) {
+                for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
+                        .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                    NotificationItem item = doc.toObject(NotificationItem.class);
+                    if (item != null && item.getTitle() != null) unique.put(doc.getId(), item);
+                }
+            }
             for (QueryDocumentSnapshot doc : getFirestore().collection(COLLECTION_NAME)
-                    .whereEqualTo("clubId", clubId).get().get().getDocuments()) {
+                    .whereEqualTo("targetRole", "CLUB_ADMIN").get().get().getDocuments()) {
+                String targetClub = doc.getString("clubId");
+                if (targetClub != null && !targetClub.isBlank()
+                        && (clubId == null || !targetClub.equalsIgnoreCase(clubId))) continue;
                 NotificationItem item = doc.toObject(NotificationItem.class);
-                if (item != null && item.getTitle() != null) list.add(0, item);
+                if (item != null && item.getTitle() != null) unique.put(doc.getId(), item);
             }
         } catch (Exception e) { logger.error("Error fetching club-scoped notifications", e); }
+        List<NotificationItem> list = new ArrayList<>(unique.values());
+        java.util.Collections.reverse(list);
         return list;
+    }
+
+    private String tournamentNotificationId(String tournamentName) {
+        return "tournament_announcement_" + tournamentName.trim().toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9_-]", "_");
+    }
+
+    private Map<String, Object> tournamentNotificationData(Tournament tournament, String notificationId) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("notificationId", notificationId);
+        data.put("userId", "");
+        data.put("clubId", "");
+        data.put("targetRole", "CLUB_ADMIN");
+        data.put("title", "New Tournament: " + tournament.getName());
+        data.put("message", "Register your club team for " + tournament.getName()
+                + " at " + (tournament.getVenue() == null || tournament.getVenue().isBlank()
+                        ? "the announced venue" : tournament.getVenue()) + ".");
+        data.put("type", "NEW_TOURNAMENT");
+        data.put("time", "Now");
+        data.put("accentColor", "#8B5CF6");
+        data.put("tournamentId", tournament.getName());
+        data.put("isRead", false);
+        data.put("createdAt", Timestamp.now());
+        return data;
     }
 
     public List<NotificationItem> getNotificationItemsForUser(String userId) {

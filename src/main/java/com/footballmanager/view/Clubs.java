@@ -98,11 +98,13 @@ public class Clubs {
 
         Button edit = button("Edit", false);
         Button details = button("View details", false);
-        Button activate = button("Activate", true);
+        Button approve = button("Approve request", true);
+        Button reject = button("Reject request", false);
+        Button activate = button("Activate", false);
         Button deactivate = button("Deactivate", false);
         Button suspend = button("Suspend", false);
         Button renew = button("Renew affiliation", false);
-        HBox actions = new HBox(9, edit, details, activate, deactivate, suspend, renew);
+        HBox actions = new HBox(9, edit, details, approve, reject, activate, deactivate, suspend, renew);
         actions.setAlignment(Pos.CENTER_LEFT);
 
         Region filterSpacer = new Region();
@@ -134,6 +136,8 @@ public class Clubs {
             }
         });
         details.setOnAction(event -> showDetails(requireSelection(table)));
+        approve.setOnAction(event -> updateStatus(requireSelection(table), "Approved"));
+        reject.setOnAction(event -> updateStatus(requireSelection(table), "Rejected"));
         activate.setOnAction(event -> updateStatus(requireSelection(table), "Active"));
         deactivate.setOnAction(event -> updateStatus(requireSelection(table), "Inactive"));
         suspend.setOnAction(event -> updateStatus(requireSelection(table), "Suspended"));

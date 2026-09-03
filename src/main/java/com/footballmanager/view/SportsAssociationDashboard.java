@@ -17,6 +17,9 @@ import com.footballmanager.util.AssociationRoutes;
 import com.footballmanager.view.components.StatCard;
 import com.footballmanager.view.components.StatusBadge;
 
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -45,6 +48,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /** Professional Association Admin dashboard backed by Firestore dashboard data. */
 public class SportsAssociationDashboard {
@@ -69,6 +74,7 @@ public class SportsAssociationDashboard {
 
     private final Label errorBanner = new Label();
     private final LoadingOverlay loadingOverlay = new LoadingOverlay("Loading association data…");
+    private boolean dashboardLoading;
 
     public Scene getDashboardScene(
             Runnable callBackLogin,
@@ -168,6 +174,16 @@ public class SportsAssociationDashboard {
         Scene scene = new Scene(shell, 1440, 850);
         NavigationManager.getInstance().applyGlobalStyles(scene);
         loadDashboard();
+        Timeline liveRefresh = new Timeline(new KeyFrame(Duration.seconds(15), event -> loadDashboard(false)));
+        liveRefresh.setCycleCount(Animation.INDEFINITE);
+        scene.windowProperty().addListener((observable, oldWindow, newWindow) -> {
+            if (newWindow instanceof Stage stage) {
+                liveRefresh.play();
+                stage.sceneProperty().addListener((property, oldScene, newScene) -> {
+                    if (oldScene == scene && newScene != scene) liveRefresh.stop();
+                });
+            }
+        });
         return scene;
     }
 
@@ -262,9 +278,16 @@ public class SportsAssociationDashboard {
     }
 
     private void loadDashboard() {
-        setLoading(true);
+        loadDashboard(true);
+    }
+
+    private void loadDashboard(boolean showLoader) {
+        if (dashboardLoading) return;
+        dashboardLoading = true;
+        if (showLoader) setLoading(true);
         controller.loadDashboard().whenComplete((snapshot, error) -> Platform.runLater(() -> {
-            setLoading(false);
+            dashboardLoading = false;
+            if (showLoader) setLoading(false);
             if (error != null) {
                 errorBanner.setText("Dashboard data could not be loaded. Check Firebase connectivity and try again.");
                 errorBanner.setVisible(true);

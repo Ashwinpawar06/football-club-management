@@ -1,4 +1,28 @@
 -------------------------------------------------------------------------------
 Test set: com.footballmanager.dao.DatabaseFoundationTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.496 s -- in com.footballmanager.dao.DatabaseFoundationTest
+Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 101.3 s <<< FAILURE! -- in com.footballmanager.dao.DatabaseFoundationTest
+com.footballmanager.dao.DatabaseFoundationTest.testFirestoreClubs -- Time elapsed: 50.17 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Club should be saved to Firestore. ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.footballmanager.dao.DatabaseFoundationTest.testFirestoreClubs(DatabaseFoundationTest.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.footballmanager.dao.DatabaseFoundationTest.testFirestorePlayers -- Time elapsed: 49.76 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Player should be saved to Firestore. ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.footballmanager.dao.DatabaseFoundationTest.testFirestorePlayers(DatabaseFoundationTest.java:59)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

@@ -1,5 +1,8 @@
-C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\test\java\com\footballmanager\controller\NotificationControllerTest.java
-C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\test\java\com\footballmanager\dao\DatabaseFoundationTest.java
-C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\test\java\com\footballmanager\model\PerformanceModelTest.java
-C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\test\java\com\footballmanager\model\TournamentStatusTest.java
-C:\Users\SACHIN\OneDrive\Desktop\New folder\football-club-management\src\test\java\com\footballmanager\view\TournamentsDateValidationTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\controller\NotificationControllerTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\dao\AssociationDashboardDAOTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\dao\DatabaseFoundationTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\model\AssociationDashboardSnapshotTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\model\PerformanceModelTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\model\TournamentStatusTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\service\AuthServiceTest.java
+C:\Users\SACHIN\OneDrive\Desktop\football-club-management\src\test\java\com\footballmanager\view\TournamentsDateValidationTest.java

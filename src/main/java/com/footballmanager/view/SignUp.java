@@ -323,6 +323,10 @@ public class SignUp {
                                 AuthController.getLocalId(), name, AuthController.getEmail(), role,
                                 () -> com.footballmanager.util.NavigationManager.getInstance().showLogin());
                         com.footballmanager.util.NavigationManager.getInstance().navigate(requestView.getScene());
+                    } else if ("Club Admin".equals(selectedRole)) {
+                        ClubAssociationJoinView joinView = new ClubAssociationJoinView(
+                                AuthController.getLocalId(), name, AuthController.getEmail());
+                        com.footballmanager.util.NavigationManager.getInstance().navigate(joinView.getScene());
                     } else {
                         com.footballmanager.util.NavigationManager.getInstance().navigate(Login.loginScene);
                     }

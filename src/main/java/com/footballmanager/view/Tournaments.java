@@ -773,42 +773,6 @@ public class Tournaments {
 
         // ---------------------------------------------------------
 
-        ComboBox<String> teamField =
-                new ComboBox<>();
-
-        teamField.getItems().addAll(
-                "Male",
-                "Female",
-                "U-19 Male",
-                "U-19 Female"
-        );
-
-        teamField.setPromptText(
-                "Select Participating Team"
-        );
-
-        teamField.setPrefHeight(46);
-        teamField.setMaxWidth(Double.MAX_VALUE);
-
-        teamField.setStyle(
-                "-fx-background-color:#FBF9F6;" +
-                "-fx-border-color:#DCD4CB;" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:14px;"
-        );
-
-        // ---------------------------------------------------------
-
-        TextField statusField =
-                new TextField();
-
-        statusField.setPromptText(
-                "Status"
-        );
-
-        styleInput(statusField);
-
         // =========================================================
         // FORM GRID
         // =========================================================
@@ -868,24 +832,6 @@ public class Tournaments {
                 ),
                 1,
                 1
-        );
-
-        formGrid.add(
-                createFieldContainer(
-                        "Participating Team",
-                        teamField
-                ),
-                0,
-                2
-        );
-
-        formGrid.add(
-                createFieldContainer(
-                        "Status",
-                        statusField
-                ),
-                1,
-                2
         );
 
         // =========================================================
@@ -986,26 +932,12 @@ public class Tournaments {
                         "Venue is required."
                 );
 
-            } else if (teamField.getValue() == null) {
-
-                validationLabel.setText(
-                        "Participating team is required."
-                );
-
-            } else if (statusField.getText()
-                    .trim().isEmpty()) {
-
-                validationLabel.setText(
-                        "Status is required."
-                );
-
             } else {
 
                 DateTimeFormatter dateFormatter =
                         DateTimeFormatter.ISO_LOCAL_DATE;
 
-                String teams =
-                        teamField.getValue();
+                String teams = "";
 
                 String startDate =
                         startField.getValue()
@@ -1022,17 +954,22 @@ public class Tournaments {
                                 endDate,
                                 venueField.getText(),
                                 teams,
-                                statusField.getText()
+                                "Upcoming"
                         );
 
-                controller.saveTournament(
+                boolean created = controller.saveTournament(
                         tournamentField.getText(),
                         startDate,
                         endDate,
                         venueField.getText(),
                         teams,
-                        statusField.getText()
+                        "Upcoming"
                 );
+
+                if (!created) {
+                    validationLabel.setText("Tournament could not be saved to Firestore. Check the connection and try again.");
+                    return;
+                }
 
                 tournamentTable.getItems().add(
                         tournament
@@ -1054,9 +991,6 @@ public class Tournaments {
 
                 venueField.clear();
 
-                teamField.setValue(null);
-
-                statusField.clear();
             }
         });
 

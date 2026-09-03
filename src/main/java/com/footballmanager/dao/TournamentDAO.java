@@ -1,7 +1,9 @@
 package com.footballmanager.dao;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.footballmanager.model.Tournament;
 import com.footballmanager.model.TournamentPoints;
@@ -10,6 +12,7 @@ import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
 import com.google.cloud.firestore.QuerySnapshot;
 import com.google.cloud.firestore.SetOptions;
+import com.google.cloud.Timestamp;
 
 /**
  * Enterprise Tournament & Standings DAO backed by Google Cloud Firestore.
@@ -79,7 +82,22 @@ public class TournamentDAO extends BaseDAO {
         if (tournament == null) return false;
         try {
             String docId = getDocId(tournament);
-            getFirestore().collection(TOURNAMENT_COLLECTION).document(docId).set(tournament, SetOptions.merge()).get();
+            tournament.setStatus(tournament.getNormalizedStatus());
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("tournamentId", tournament.getTournamentId());
+            data.put("associationId", tournament.getAssociationId());
+            data.put("associationName", value(tournament.getAssociationName()));
+            data.put("tournament", tournament.getName());
+            data.put("name", tournament.getName());
+            data.put("format", value(tournament.getFormat()));
+            data.put("start", value(tournament.getStart()));
+            data.put("end", value(tournament.getEnd()));
+            data.put("venue", value(tournament.getVenue()));
+            data.put("teams", value(tournament.getTeams()));
+            data.put("status", tournament.getStatus());
+            data.put("updatedAt", Timestamp.now());
+            getFirestore().collection(TOURNAMENT_COLLECTION).document(docId)
+                    .set(data, SetOptions.merge()).get();
             logger.info("Saved tournament in Firestore: {}", docId);
             return true;
         } catch (Exception e) {
@@ -153,6 +171,10 @@ public class TournamentDAO extends BaseDAO {
             return String.valueOf(t.getTournamentId());
         }
         return "tournament_" + System.currentTimeMillis();
+    }
+
+    private String value(String text) {
+        return text == null ? "" : text.trim();
     }
 
     private void normalizeTournament(Tournament t, DocumentSnapshot doc) {

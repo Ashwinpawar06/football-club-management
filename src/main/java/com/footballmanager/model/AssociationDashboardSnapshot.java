@@ -1,6 +1,8 @@
 package com.footballmanager.model;
 
 import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,10 +26,14 @@ public record AssociationDashboardSnapshot(
     public AssociationDashboardSnapshot {
         totalRevenue = totalRevenue == null ? BigDecimal.ZERO : totalRevenue;
         recentClubRequests = List.copyOf(recentClubRequests);
-        playersPerClub = Map.copyOf(playersPerClub);
-        tournamentParticipation = Map.copyOf(tournamentParticipation);
-        monthlyRegistrations = Map.copyOf(monthlyRegistrations);
-        clubGrowth = Map.copyOf(clubGrowth);
-        revenueOverview = Map.copyOf(revenueOverview);
+        playersPerClub = orderedCopy(playersPerClub);
+        tournamentParticipation = orderedCopy(tournamentParticipation);
+        monthlyRegistrations = orderedCopy(monthlyRegistrations);
+        clubGrowth = orderedCopy(clubGrowth);
+        revenueOverview = orderedCopy(revenueOverview);
+    }
+
+    private static <K, V> Map<K, V> orderedCopy(Map<K, V> source) {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(source));
     }
 }

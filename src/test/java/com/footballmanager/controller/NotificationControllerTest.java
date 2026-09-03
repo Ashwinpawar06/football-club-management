@@ -85,4 +85,15 @@ public class NotificationControllerTest {
                 "New Coach Request"
         ).contains(notification.getType())));
     }
+
+    @Test
+    public void clubNotificationsIncludeNewTournamentAnnouncements() {
+        NotificationItem tournament = new NotificationItem(
+                "New Tournament: League Cup", "Register your team.", "NEW_TOURNAMENT", "Now", "#8B5CF6");
+
+        List<NotificationItem> filtered = NotificationController.filterClubNotifications(List.of(tournament));
+
+        assertEquals(1, filtered.size());
+        assertEquals("NEW_TOURNAMENT", filtered.get(0).getType());
+    }
 }

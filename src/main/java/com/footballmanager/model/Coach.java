@@ -10,6 +10,7 @@ public class Coach {
     private int clubId;
     private String coach; // Full Name
     private String email;
+    private String firebaseUid;
     private String phone;
     private int experienceYears;
     private String certification;
@@ -106,6 +107,9 @@ public class Coach {
     public String getEmail() {
         return email;
     }
+
+    public String getFirebaseUid() { return firebaseUid; }
+    public void setFirebaseUid(String firebaseUid) { this.firebaseUid = firebaseUid; }
 
     public void setEmail(String email) {
         this.email = email;

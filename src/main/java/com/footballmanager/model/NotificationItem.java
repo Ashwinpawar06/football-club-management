@@ -13,6 +13,7 @@ public class NotificationItem {
     private String userId;
     private String clubId;
     private String targetRole;
+    private String tournamentId;
     private boolean isRead;
     private Timestamp createdAt;
 
@@ -74,6 +75,8 @@ public class NotificationItem {
     public void setClubId(String clubId) { this.clubId = clubId; }
     public String getTargetRole() { return targetRole; }
     public void setTargetRole(String targetRole) { this.targetRole = targetRole; }
+    public String getTournamentId() { return tournamentId; }
+    public void setTournamentId(String tournamentId) { this.tournamentId = tournamentId; }
     public boolean getIsRead() { return isRead; }
     public void setIsRead(boolean read) { isRead = read; }
     public Timestamp getCreatedAt() { return createdAt; }

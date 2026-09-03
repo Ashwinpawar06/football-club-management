@@ -17,5 +17,6 @@ public class Main {
             System.err.println("Firebase pre-initialization warning: " + e.getMessage());
         }
         Application.launch(Login.class, args);
+        System.out.println("Football Club Management System has been closed.");
     }
 }

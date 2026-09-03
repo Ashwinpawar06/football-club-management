@@ -9,6 +9,11 @@ import com.footballmanager.util.ClubAdminRoutes;
 import com.footballmanager.util.SessionManager;
 import com.footballmanager.view.AssociationModuleView.Module;
 
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -28,9 +33,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import javafx.geometry.Insets;
 
 import java.util.Objects;
+import java.util.List;
 
 public class Login extends Application {
 
@@ -284,7 +291,12 @@ public class Login extends Application {
         StackPane lightOverlay = new StackPane();
         lightOverlay.setStyle("-fx-background-color:rgba(255,251,246,0.52);");
         StackPane.setAlignment(loginBox, Pos.CENTER);
-        root.getChildren().addAll(img, lightOverlay, loginBox);
+        Label animatedFootball1 = createAnimatedFootball();
+        Label animatedFootball2 = createAnimatedFootball();
+        Label animatedFootball3 = createAnimatedFootball();
+        List<Label> animatedFootballs = List.of(animatedFootball1, animatedFootball2, animatedFootball3);
+        root.getChildren().addAll(img, lightOverlay, loginBox,
+                animatedFootball1, animatedFootball2, animatedFootball3);
 
         loginScene = new Scene(
                 root,
@@ -292,6 +304,19 @@ public class Login extends Application {
                 850);
 
         NavigationManager.getInstance().registerLoginScene(loginScene);
+        ParallelTransition footballIntro = createFootballIntro(animatedFootballs);
+        stage.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            if (newScene == loginScene) {
+                Platform.runLater(() -> {
+                    footballIntro.stop();
+                    animatedFootballs.forEach(football -> football.setVisible(true));
+                    footballIntro.playFromStart();
+                });
+            } else {
+                footballIntro.stop();
+                animatedFootballs.forEach(football -> football.setVisible(false));
+            }
+        });
         configureAssociationRoutes();
         configureClubAdminRoutes();
         Scene splashScene = new StartupSplash(() -> NavigationManager.getInstance().showLogin()).getScene();
@@ -299,6 +324,60 @@ public class Login extends Application {
 
         loginStage.show();
 
+    }
+
+    private Label createAnimatedFootball() {
+        Label football = new Label("⚽");
+        StackPane.setAlignment(football, Pos.CENTER);
+        football.setMouseTransparent(true);
+        football.setVisible(false);
+        football.setMinSize(54, 54);
+        football.setPrefSize(54, 54);
+        football.setAlignment(Pos.CENTER);
+        football.setStyle("-fx-font-size:38px;-fx-background-color:rgba(255,255,255,0.92);"
+                + "-fx-background-radius:27;-fx-border-color:#EE7909;-fx-border-radius:27;"
+                + "-fx-effect:dropshadow(gaussian, rgba(0,0,0,0.38), 12, 0.3, 0, 6);");
+        return football;
+    }
+
+    private ParallelTransition createFootballIntro(List<Label> footballs) {
+        ParallelTransition animation = new ParallelTransition(
+                footballBounce(footballs.get(0), -1.0, 0.00),
+                footballBounce(footballs.get(1), 0.15, 0.16),
+                footballBounce(footballs.get(2), 1.0, 0.32));
+        animation.setOnFinished(event -> footballs.forEach(football -> football.setVisible(false)));
+        return animation;
+    }
+
+    private Timeline footballBounce(Label football, double direction, double delay) {
+        double far = 350 * direction;
+        double middle = 185 * direction;
+        double opposite = -230 * direction;
+        return new Timeline(
+                frame(football, 0.00,    0, -315,    0, 1.00, 1.00, 0.0, Interpolator.LINEAR),
+                frame(football, delay,   0, -315,    0, 1.00, 1.00, 0.0, Interpolator.LINEAR),
+                frame(football, delay + 0.02, 0, -315, 10 * direction, 1.00, 1.00, 1.0, Interpolator.LINEAR),
+                frame(football, 0.95,  far,  315,  300 * direction, 1.10, 0.82, 1.0, Interpolator.EASE_IN),
+                frame(football, 1.50, middle, -65,  520 * direction, 1.00, 1.00, 1.0, Interpolator.EASE_OUT),
+                frame(football, 2.05, opposite, 315, 760 * direction, 1.10, 0.82, 1.0, Interpolator.EASE_IN),
+                frame(football, 2.55, -middle, 35, 950 * direction, 1.00, 1.00, 1.0, Interpolator.EASE_OUT),
+                frame(football, 3.10, middle, 315, 1190 * direction, 1.08, 0.86, 1.0, Interpolator.EASE_IN),
+                frame(football, 3.55, far, 120, 1360 * direction, 1.00, 1.00, 1.0, Interpolator.EASE_OUT),
+                frame(football, 4.05, opposite, 315, 1580 * direction, 1.06, 0.88, 1.0, Interpolator.EASE_IN),
+                frame(football, 4.45, -middle, 205, 1720 * direction, 1.00, 1.00, 1.0, Interpolator.EASE_OUT),
+                frame(football, 4.80, 0, 315, 1880 * direction, 1.05, 0.90, 1.0, Interpolator.EASE_IN),
+                frame(football, 5.00, 0, 315, 1980 * direction, 1.00, 1.00, 0.0, Interpolator.EASE_BOTH));
+    }
+
+    private KeyFrame frame(Label football, double seconds, double x, double y, double angle,
+                           double scaleX, double scaleY, double opacity, Interpolator interpolator) {
+        return new KeyFrame(Duration.seconds(seconds),
+                new KeyValue(football.translateXProperty(), x, interpolator),
+                new KeyValue(football.translateYProperty(), y, interpolator),
+                new KeyValue(football.rotateProperty(), angle, interpolator),
+                new KeyValue(football.scaleXProperty(), scaleX, interpolator),
+                new KeyValue(football.scaleYProperty(), scaleY, interpolator),
+                new KeyValue(football.opacityProperty(), opacity, interpolator));
     }
 
     private void handleLoginResult(AuthResult result, Label messageLabel) {

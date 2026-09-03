@@ -21,6 +21,7 @@ import com.footballmanager.model.Coach;
 import com.footballmanager.model.Match;
 import com.footballmanager.model.Payment;
 import com.footballmanager.model.Playermodel;
+import com.footballmanager.model.Team;
 import com.footballmanager.model.Tournament;
 import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
@@ -36,6 +37,7 @@ public class AssociationDashboardDAO extends BaseDAO {
     private final TournamentDAO tournamentDAO = new TournamentDAO();
     private final MatchDAO matchDAO = new MatchDAO();
     private final PaymentDAO paymentDAO = new PaymentDAO();
+    private final TeamDAO teamDAO = new TeamDAO();
 
     public AssociationDashboardSnapshot loadSnapshot() {
         List<Club> clubs = clubDAO.findAll();
@@ -44,9 +46,10 @@ public class AssociationDashboardDAO extends BaseDAO {
         List<Tournament> tournaments = tournamentDAO.findAll();
         List<Match> matches = matchDAO.findAll();
         List<Payment> payments = paymentDAO.findAll();
+        List<Team> teams = teamDAO.findAll();
 
         int activeTournaments = (int) tournaments.stream()
-                .filter(t -> statusIs(t.getStatus(), "ACTIVE", "ONGOING"))
+                .filter(t -> statusIs(t.getNormalizedStatus(), "ACTIVE", "ONGOING"))
                 .count();
         int upcomingMatches = (int) matches.stream()
                 .filter(match -> statusIs(match.getStatus(), "SCHEDULED", "UPCOMING"))
@@ -55,10 +58,13 @@ public class AssociationDashboardDAO extends BaseDAO {
                 .filter(match -> statusIs(match.getStatus(), "COMPLETED"))
                 .count();
         int pendingApprovals = (int) clubs.stream()
-                .filter(club -> statusIs(club.getStatus(), "PENDING"))
+                .filter(club -> statusIs(effectiveClubStatus(club), "PENDING"))
                 .count()
                 + (int) players.stream()
                         .filter(player -> statusIs(player.getRequestStatus(), "PENDING"))
+                        .count()
+                + (int) coaches.stream()
+                        .filter(coach -> statusIs(coach.getRequestStatus(), "PENDING"))
                         .count();
 
         BigDecimal revenue = payments.stream()
@@ -68,7 +74,10 @@ public class AssociationDashboardDAO extends BaseDAO {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         List<Club> recentRequests = clubs.stream()
-                .filter(club -> statusIs(club.getStatus(), "PENDING"))
+                .filter(club -> statusIs(effectiveClubStatus(club), "PENDING"))
+                .sorted(Comparator.comparing(
+                        club -> parseDateTime(club.getCreatedAt()),
+                        Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(8)
                 .toList();
         if (recentRequests.isEmpty()) {
@@ -85,19 +94,54 @@ public class AssociationDashboardDAO extends BaseDAO {
                 pendingApprovals,
                 revenue,
                 recentRequests,
-                countPlayersByClub(players),
+                countPlayersByClub(players, teams, clubs),
                 countTournamentParticipation(tournaments),
                 loadMonthlyCounts("Players", "createdAt", "registrationDate"),
                 loadMonthlyCounts("Clubs", "createdAt", "registrationDate", "affiliationDate"),
                 revenueByMonth(payments));
     }
 
-    private Map<String, Integer> countPlayersByClub(List<Playermodel> players) {
+    static Map<String, Integer> countPlayersByClub(
+            List<Playermodel> players,
+            List<Team> teams,
+            List<Club> clubs) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        players.stream()
-                .map(Playermodel::getClubName)
-                .filter(name -> name != null && !name.isBlank())
-                .forEach(name -> counts.merge(name.trim(), 1, Integer::sum));
+        Map<String, String> canonicalClubs = new LinkedHashMap<>();
+        for (Club club : clubs) {
+            if (club != null && club.getClubName() != null && !club.getClubName().isBlank()) {
+                canonicalClubs.put(normalizeKey(club.getClubName()), club.getClubName().trim());
+                counts.putIfAbsent(club.getClubName().trim(), 0);
+            }
+        }
+
+        Map<String, String> teamClubs = new LinkedHashMap<>();
+        for (Team team : teams) {
+            if (team == null || team.getTeamName() == null || team.getTeamName().isBlank()
+                    || team.getClubName() == null || team.getClubName().isBlank()) {
+                continue;
+            }
+            String clubName = canonicalClubs.get(normalizeKey(team.getClubName()));
+            if (clubName != null) {
+                teamClubs.put(normalizeKey(team.getTeamName()), clubName);
+            }
+        }
+
+        for (Playermodel player : players) {
+            if (player == null) continue;
+            String storedClub = player.getClubName();
+            String clubName = storedClub == null || storedClub.isBlank()
+                    ? null
+                    : canonicalClubs.get(normalizeKey(storedClub));
+            if ((clubName == null || clubName.isBlank()) && player.getTeam() != null) {
+                clubName = teamClubs.get(normalizeKey(player.getTeam()));
+                if (clubName == null) {
+                    clubName = canonicalClubs.get(normalizeKey(player.getTeam()));
+                }
+            }
+            if (clubName != null && !clubName.isBlank()) {
+                counts.merge(clubName, 1, Integer::sum);
+            }
+        }
         return limitTopEntries(counts, 8);
     }
 
@@ -132,6 +176,9 @@ public class AssociationDashboardDAO extends BaseDAO {
                     if (month != null) {
                         break;
                     }
+                }
+                if (month == null) {
+                    month = toYearMonth(document.getCreateTime());
                 }
                 if (month != null && counts.containsKey(month)) {
                     counts.merge(month, 1, Integer::sum);
@@ -205,6 +252,21 @@ public class AssociationDashboardDAO extends BaseDAO {
         return null;
     }
 
+    private LocalDateTime parseDateTime(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return LocalDateTime.parse(value.trim(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        } catch (DateTimeParseException ignored) {
+            return null;
+        }
+    }
+
+    private String effectiveClubStatus(Club club) {
+        if (club == null) return null;
+        String affiliation = club.getAffiliationStatus();
+        return affiliation == null || affiliation.isBlank() ? club.getStatus() : affiliation;
+    }
+
     private boolean statusIs(String actual, String... expected) {
         if (actual == null) {
             return false;
@@ -217,7 +279,11 @@ public class AssociationDashboardDAO extends BaseDAO {
         return false;
     }
 
-    private Map<String, Integer> limitTopEntries(Map<String, Integer> source, int limit) {
+    private static String normalizeKey(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static Map<String, Integer> limitTopEntries(Map<String, Integer> source, int limit) {
         List<Map.Entry<String, Integer>> sorted = new ArrayList<>(source.entrySet());
         sorted.sort(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder())
                 .thenComparing(Map.Entry.comparingByKey()));

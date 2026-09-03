@@ -1,5 +1,8 @@
 package com.footballmanager.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Cricket Team Squad Entity (e.g. U-14, U-19, Senior, Women's, Corporate)
  */
@@ -13,6 +16,8 @@ public class Team {
     private String teamName;
     private String category; // U_12, U_14, U_16, U_19, SENIOR, WOMENS, CORPORATE
     private int playerCount;
+    private List<String> playerIds = new ArrayList<>();
+    private List<String> playerNames = new ArrayList<>();
 
     public Team() {
         this.category = "SENIOR";
@@ -89,6 +94,11 @@ public class Team {
     public void setPlayerCount(int playerCount) {
         this.playerCount = playerCount;
     }
+
+    public List<String> getPlayerIds() { return playerIds == null ? new ArrayList<>() : playerIds; }
+    public void setPlayerIds(List<String> playerIds) { this.playerIds = playerIds == null ? new ArrayList<>() : new ArrayList<>(playerIds); }
+    public List<String> getPlayerNames() { return playerNames == null ? new ArrayList<>() : playerNames; }
+    public void setPlayerNames(List<String> playerNames) { this.playerNames = playerNames == null ? new ArrayList<>() : new ArrayList<>(playerNames); }
 
     @Override
     public String toString() {

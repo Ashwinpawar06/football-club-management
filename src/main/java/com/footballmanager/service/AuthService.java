@@ -5,6 +5,8 @@ import java.util.concurrent.CompletableFuture;
 
 import com.footballmanager.controller.AuthController;
 import com.footballmanager.controller.FirestoreController;
+import com.footballmanager.dao.ClubDAO;
+import com.footballmanager.model.Club;
 import com.footballmanager.model.Role;
 import com.footballmanager.util.SessionManager;
 
@@ -56,16 +58,60 @@ public class AuthService {
             return AuthResult.failure("Selected role does not match your account role.");
         }
 
+        String clubId = profile.get("clubId");
+        if (storedRole == Role.CLUB_ADMIN) {
+            Club club = new ClubDAO().findForAdmin(
+                    clubId,
+                    AuthController.getLocalId(),
+                    profile.getOrDefault("email", email));
+            AuthResult accessFailure = validateClubAccess(club);
+            if (accessFailure != null) {
+                return accessFailure;
+            }
+            if (clubId == null || clubId.isBlank()) {
+                clubId = club.getDocumentId() == null || club.getDocumentId().isBlank()
+                        ? club.getClubName()
+                        : club.getDocumentId();
+            }
+        }
+
         SessionManager.Session session = new SessionManager.Session(
                 AuthController.getLocalId(),
                 profile.get("name"),
                 profile.getOrDefault("email", email),
                 storedRole,
-                profile.get("clubId"),
+                clubId,
                 profile.get("playerId"),
                 profile.get("coachId"));
         SessionManager.getInstance().startSession(session);
         return AuthResult.success(storedRole);
+    }
+
+    /** Returns null only when the Association has granted Club Admin access. */
+    static AuthResult validateClubAccess(Club club) {
+        if (club == null) {
+            return AuthResult.failure("Complete the club details form and send it to an association before logging in.");
+        }
+
+        String status = club.getAffiliationStatus();
+        if (status == null || status.isBlank()) {
+            status = club.getStatus();
+        }
+        if (status == null || status.isBlank() || "Pending".equalsIgnoreCase(status)) {
+            return AuthResult.failure("Your club request is pending Association approval.");
+        }
+        if ("Rejected".equalsIgnoreCase(status)) {
+            return AuthResult.failure("Your club request was rejected. Please contact the Association.");
+        }
+        if ("Suspended".equalsIgnoreCase(status) || "Inactive".equalsIgnoreCase(status)) {
+            return AuthResult.failure("Your club access is " + status.toLowerCase() + ". Please contact the Association.");
+        }
+        if (!"Approved".equalsIgnoreCase(status)
+                && !"Active".equalsIgnoreCase(status)
+                && !"Affiliated".equalsIgnoreCase(status)) {
+            return AuthResult.failure("Your club does not have Association approval yet.");
+        }
+        return null;
     }
 
     public void signOut() {

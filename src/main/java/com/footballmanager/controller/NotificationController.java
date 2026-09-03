@@ -207,7 +207,8 @@ public class NotificationController {
                     "Coach Request Approved".equals(type) ||
                     "Coach Request Rejected".equals(type) ||
                     "New Player Added".equals(type) ||
-                    "Player Removed".equals(type)
+                    "Player Removed".equals(type) ||
+                    "NEW_TOURNAMENT".equals(type)
             ) {
                 filtered.add(item);
             }

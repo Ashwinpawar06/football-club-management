@@ -1,13 +1,15 @@
 package com.footballmanager.controller;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import com.footballmanager.dao.TournamentDAO;
+import com.footballmanager.dao.NotificationDAO;
 import com.footballmanager.model.Tournament;
 
 public class TournamentController {
           TournamentDAO dao = new TournamentDAO();
-        public void saveTournament(
+        public boolean saveTournament(
             String tournament, 
             String start, 
             String end,
@@ -17,8 +19,15 @@ public class TournamentController {
         ){
                     
             Tournament t1 = new Tournament(tournament,start,end,venue,teams,status);
-            System.out.print(t1);
-            dao.saveTournament(t1);
+            if (!dao.saveTournament(t1)) return false;
+            CompletableFuture.runAsync(() -> {
+                NotificationDAO notifications = new NotificationDAO();
+                if (!notifications.notifyClubsAboutTournament(t1)) {
+                    // One immediate retry handles short Firestore/network interruptions.
+                    notifications.notifyClubsAboutTournament(t1);
+                }
+            });
+            return true;
         }
 
         public List<Tournament> getTournament(){

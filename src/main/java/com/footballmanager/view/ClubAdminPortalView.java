@@ -24,6 +24,7 @@ import com.footballmanager.dao.PaymentDAO;
 import com.footballmanager.dao.PlayerDAO;
 import com.footballmanager.dao.TeamDAO;
 import com.footballmanager.dao.TournamentDAO;
+import com.footballmanager.dao.TournamentRegistrationDAO;
 import com.footballmanager.model.Club;
 import com.footballmanager.model.ClubOperation;
 import com.footballmanager.model.ClubJoinRequest;
@@ -36,6 +37,10 @@ import com.footballmanager.model.Payment;
 import com.footballmanager.model.Playermodel;
 import com.footballmanager.model.Team;
 import com.footballmanager.model.Tournament;
+import com.footballmanager.model.TournamentRegistration;
+import com.footballmanager.model.Role;
+import com.footballmanager.service.AccountProvisioningService;
+import com.footballmanager.service.AccountProvisioningService.ProvisionResult;
 import com.footballmanager.util.ClubAdminRoutes;
 import com.footballmanager.util.NavigationManager;
 import com.footballmanager.util.SessionManager;
@@ -56,6 +61,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -80,6 +88,7 @@ public final class ClubAdminPortalView {
     private final TeamDAO teams = new TeamDAO();
     private final PaymentDAO payments = new PaymentDAO();
     private final TournamentDAO tournaments = new TournamentDAO();
+    private final TournamentRegistrationDAO tournamentRegistrations = new TournamentRegistrationDAO();
     private final MatchDAO matches = new MatchDAO();
     private final MembershipDAO memberships = new MembershipDAO();
     private final MembershipPlanDAO membershipPlanDAO = new MembershipPlanDAO();
@@ -239,12 +248,30 @@ public final class ClubAdminPortalView {
         load(() -> {
             List<Team> clubTeams = teams.findForClub(clubId(), clubName());
             List<String> teamNames = clubTeams.stream().map(Team::getTeamName).filter(x -> x != null && !x.isBlank()).toList();
-            return new Object[] { tournaments.findAll(), matches.findForClub(clubId(), teamNames) };
+            return new Object[] { tournaments.findAll(), matches.findForClub(clubId(), teamNames),
+                    clubTeams, tournamentRegistrations.findForClub(clubId(), clubName()) };
         }, result -> {
             @SuppressWarnings("unchecked") List<Tournament> tours = (List<Tournament>) result[0];
             @SuppressWarnings("unchecked") List<Match> matchList = (List<Match>) result[1];
-            FlowPane tourCards = cardsPane(); tours.forEach(t -> tourCards.getChildren().add(entityCard(t.getName(), t.getFormat(),
-                    safe(t.getVenue()), t.getNormalizedStatus(), null)));
+            @SuppressWarnings("unchecked") List<Team> clubTeams = (List<Team>) result[2];
+            @SuppressWarnings("unchecked") List<TournamentRegistration> registrations = (List<TournamentRegistration>) result[3];
+            FlowPane tourCards = cardsPane();
+            tours.forEach(tournament -> {
+                List<TournamentRegistration> tournamentEntries = registrations.stream()
+                        .filter(entry -> tournament.getName().equalsIgnoreCase(entry.getTournamentName())).toList();
+                String registeredTeams = tournamentEntries.isEmpty() ? "No team registered"
+                        : "Registered: " + String.join(", ", tournamentEntries.stream()
+                                .map(TournamentRegistration::getTeamName).toList());
+                Button register = action("Register Team",
+                        () -> registerTeam(tournament, clubTeams, tournamentEntries), true);
+                boolean closed = "COMPLETED".equalsIgnoreCase(tournament.getNormalizedStatus())
+                        || "CANCELLED".equalsIgnoreCase(tournament.getNormalizedStatus());
+                register.setDisable(clubTeams.isEmpty() || closed);
+                if (clubTeams.isEmpty()) register.setText("Create a team first");
+                Label entries = new Label(registeredTeams); entries.setWrapText(true);
+                tourCards.getChildren().add(entityCard(tournament.getName(), tournament.getFormat(),
+                        safe(tournament.getVenue()), tournament.getNormalizedStatus(), new VBox(7, entries, register)));
+            });
             FlowPane matchCards = cardsPane(); matchList.forEach(m -> matchCards.getChildren().add(entityCard(m.getMatchTitle(), safe(m.getTournamentName()),
                     safe(m.getVenueName()), safe(m.getStatus()), null)));
             TabPane tabs = new TabPane(tab("Available Tournaments", emptyOr(tourCards, tours, "No tournaments available")),
@@ -268,7 +295,11 @@ public final class ClubAdminPortalView {
     }
 
     private void notificationPage() {
-        load(() -> new Object[] { notifications.getNotificationItemsForClub(clubId()), joinRequests.findForClub(clubId(), clubName()) }, result -> {
+        load(() -> {
+            notifications.ensureTournamentAnnouncements(tournaments.findAll());
+            return new Object[] { notifications.getNotificationItemsForClub(clubId()),
+                    joinRequests.findForClub(clubId(), clubName()) };
+        }, result -> {
             @SuppressWarnings("unchecked") List<NotificationItem> list = (List<NotificationItem>) result[0];
             @SuppressWarnings("unchecked") List<ClubJoinRequest> requests = (List<ClubJoinRequest>) result[1];
             VBox cards = new VBox(12);
@@ -381,31 +412,120 @@ public final class ClubAdminPortalView {
 
         Membership membership = membershipFor(player, values.plan(), values.startDate(), values.fee());
         saveAsync(() -> {
+            if (current == null) {
+                ProvisionResult auth = new AccountProvisioningService().createAccount(
+                        values.name(), values.email(), values.password(), Role.PLAYER, clubName(), values.email(), "");
+                if (!auth.successful()) throw new IllegalStateException(auth.message());
+                player.setFirebaseUid(auth.uid());
+            }
             boolean playerSaved = current == null ? players.savePlayer(player) : players.updatePlayer(player);
             return playerSaved && memberships.save(membership);
-        }, Module.PLAYERS, "Player and " + values.plan() + " membership saved");
+        }, Module.PLAYERS, "Player, login access and " + values.plan() + " membership saved");
     }
 
     private void editCoach(Coach current) {
-        Map<String,String> v = form("Coach Profile", List.of("Full name","Email","Phone","Specialization","Qualification","Team","Status"),
-                List.of(current == null ? "" : safe(current.getCoach()), current == null ? "" : safe(current.getEmail()),
-                        current == null ? "" : safe(current.getPhone()), current == null ? "ALL_ROUND" : safe(current.getSpecialization()),
-                        current == null ? "" : safe(current.getCertification()), current == null ? "" : safe(current.getTeam()),
-                        current == null ? "Active" : safe(current.getStatus())));
-        if (v == null) return; Coach c = current == null ? new Coach() : current;
-        c.setCoach(v.get("Full name")); c.setEmail(v.get("Email")); c.setPhone(v.get("Phone")); c.setSpecialization(v.get("Specialization"));
-        c.setCertification(v.get("Qualification")); c.setTeam(v.get("Team")); c.setStatus(v.get("Status")); c.setClubName(clubName());
-        saveAsync(() -> coaches.saveCoach(c), Module.COACHES, "Coach saved");
+        CoachForm values = coachForm(current);
+        if (values == null) return;
+        Coach c = current == null ? new Coach() : current;
+        c.setCoach(values.name()); c.setEmail(values.email()); c.setPhone(values.phone());
+        c.setSpecialization(values.specialization()); c.setCertification(values.qualification());
+        c.setTeam(values.team()); c.setStatus(values.status()); c.setClubName(clubName());
+        saveAsync(() -> {
+            if (current == null) {
+                ProvisionResult auth = new AccountProvisioningService().createAccount(
+                        values.name(), values.email(), values.password(), Role.COACH, clubName(), "", values.email());
+                if (!auth.successful()) throw new IllegalStateException(auth.message());
+                c.setFirebaseUid(auth.uid());
+            }
+            return coaches.saveCoach(c);
+        }, Module.COACHES, "Coach and login access saved");
     }
 
     private void editTeam(Team current) {
-        Map<String,String> v = form("Team", List.of("Team name","Category","Coach","Player count"),
-                List.of(current == null ? "" : safe(current.getTeamName()), current == null ? "" : safe(current.getCategory()),
-                        current == null ? "" : safe(current.getCoachName()), current == null ? "0" : String.valueOf(current.getPlayerCount())));
-        if (v == null) return; Team t = current == null ? new Team() : current; t.setTeamName(v.get("Team name"));
-        t.setCategory(v.get("Category")); t.setCoachName(v.get("Coach")); t.setClubName(clubName());
-        try { t.setPlayerCount(Integer.parseInt(v.get("Player count"))); } catch (Exception ignored) { }
-        saveAsync(() -> teams.save(t), Module.TEAMS, "Team saved");
+        List<Playermodel> clubPlayers = players.getPlayersForClub(clubId(), clubName());
+        List<Coach> clubCoaches = coaches.findForClub(clubId(), clubName());
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle(current == null ? "Create Team" : "Edit Team");
+        ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
+        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(10); grid.setPadding(new Insets(14));
+        TextField teamName = field(current == null ? "" : current.getTeamName());
+        TextField category = field(current == null ? "" : current.getCategory());
+        ComboBox<String> coach = new ComboBox<>(); coach.setPrefWidth(330);
+        coach.getItems().add("No coach assigned");
+        clubCoaches.stream().filter(c -> "Active".equalsIgnoreCase(c.getStatus()) || c.getStatus() == null)
+                .map(Coach::getCoach).filter(n -> n != null && !n.isBlank()).distinct().forEach(coach.getItems()::add);
+        String currentCoach = current == null ? "" : current.getCoachName();
+        coach.setValue(currentCoach != null && coach.getItems().contains(currentCoach) ? currentCoach : "No coach assigned");
+
+        ListView<Playermodel> availablePlayers = new ListView<>();
+        availablePlayers.setPrefSize(430, 230);
+        availablePlayers.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        availablePlayers.getItems().addAll(clubPlayers.stream()
+                .filter(p -> p.getTeam() == null || p.getTeam().isBlank() || (current != null && current.getTeamName().equalsIgnoreCase(p.getTeam())))
+                .toList());
+        if (current != null) {
+            for (Playermodel p : availablePlayers.getItems()) {
+                if (current.getTeamName().equalsIgnoreCase(p.getTeam())) availablePlayers.getSelectionModel().select(p);
+            }
+        }
+        Label playerHint = new Label(availablePlayers.getItems().isEmpty()
+                ? "No available players. Add players first." : "Ctrl/Cmd + click to select multiple available players.");
+        playerHint.getStyleClass().add("muted-text");
+
+        grid.addRow(0, new Label("Team name"), teamName);
+        grid.addRow(1, new Label("Category"), category);
+        grid.addRow(2, new Label("Coach"), coach);
+        grid.add(new Label("Available players"), 0, 3); grid.add(new VBox(6, availablePlayers, playerHint), 1, 3);
+        dialog.getDialogPane().setContent(grid);
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != save) return;
+        if (teamName.getText().isBlank()) { error("Team name is required."); return; }
+
+        Team t = current == null ? new Team() : current;
+        String oldTeamName = current == null ? "" : current.getTeamName();
+        String newTeamName = teamName.getText().trim();
+        List<Playermodel> selected = new ArrayList<>(availablePlayers.getSelectionModel().getSelectedItems());
+        t.setTeamName(newTeamName); t.setCategory(category.getText().trim()); t.setClubName(clubName());
+        t.setCoachName("No coach assigned".equals(coach.getValue()) ? "" : coach.getValue());
+        t.setPlayerCount(selected.size());
+        t.setPlayerIds(selected.stream().map(p -> firstNonBlank(p.getFirebaseUid(), p.getEmail(), p.getPlayer())).toList());
+        t.setPlayerNames(selected.stream().map(Playermodel::getPlayer).toList());
+
+        saveAsync(() -> {
+            if (!teams.save(t)) return false;
+            for (Playermodel p : clubPlayers) {
+                boolean wasInTeam = !oldTeamName.isBlank() && oldTeamName.equalsIgnoreCase(p.getTeam());
+                boolean isSelected = selected.contains(p);
+                if (isSelected) { p.setTeam(newTeamName); if (!players.updatePlayer(p)) return false; }
+                else if (wasInTeam) { p.setTeam(""); if (!players.updatePlayer(p)) return false; }
+            }
+            if (coach.getValue() != null && !"No coach assigned".equals(coach.getValue())) {
+                for (Coach c : clubCoaches) if (coach.getValue().equals(c.getCoach())) { c.setTeam(newTeamName); if (!coaches.updateCoach(c)) return false; }
+            }
+            return true;
+        }, Module.TEAMS, "Team saved with " + selected.size() + " players");
+    }
+
+    private CoachForm coachForm(Coach current) {
+        Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle(current == null ? "Add Coach" : "Edit Coach");
+        ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
+        GridPane grid = new GridPane(); grid.setHgap(12); grid.setVgap(10); grid.setPadding(new Insets(14));
+        TextField name = field(current == null ? "" : current.getCoach());
+        TextField email = field(current == null ? "" : current.getEmail());
+        PasswordField password = new PasswordField(); password.setPromptText(current == null ? "Minimum 6 characters" : "Login password cannot be changed here"); password.setPrefWidth(330); password.setDisable(current != null);
+        TextField phone = field(current == null ? "" : current.getPhone());
+        TextField specialization = field(current == null ? "ALL_ROUND" : current.getSpecialization());
+        TextField qualification = field(current == null ? "" : current.getCertification());
+        ComboBox<String> team = teamCombo(current == null ? "" : current.getTeam());
+        ComboBox<String> status = combo(List.of("Active", "Inactive", "Pending"), current == null ? "Active" : current.getStatus());
+        Node[] controls = {name,email,password,phone,specialization,qualification,team,status};
+        String[] labels = {"Full name","Email / Login ID","Password","Phone","Specialization","Qualification","Team","Status"};
+        for(int i=0;i<labels.length;i++){grid.add(new Label(labels[i]),0,i);grid.add(controls[i],1,i);} dialog.getDialogPane().setContent(grid);
+        if(dialog.showAndWait().orElse(ButtonType.CANCEL)!=save)return null;
+        if(name.getText().isBlank()||email.getText().isBlank()){error("Coach name and email are required.");return null;}
+        if(current==null&&password.getText().length()<6){error("Password must be at least 6 characters.");return null;}
+        return new CoachForm(name.getText().trim(),email.getText().trim(),password.getText(),phone.getText().trim(),
+                specialization.getText().trim(),qualification.getText().trim(),teamValue(team),status.getValue());
     }
 
     private void editPayment() {
@@ -424,6 +544,33 @@ public final class ClubAdminPortalView {
         m.setVenueName(v.get("Venue")); m.setStatus(v.get("Status")); m.setResultSummary(v.get("Result")); m.setClubId(clubId()); m.setClubName(clubName());
         try { m.setMatchDate(LocalDate.parse(v.get("Date (yyyy-MM-dd)")).atStartOfDay()); } catch(Exception ignored) { m.setMatchDate(LocalDateTime.now()); }
         saveAsync(() -> matches.save(m), Module.TOURNAMENTS, "Match saved");
+    }
+
+    private void registerTeam(Tournament tournament, List<Team> clubTeams,
+                              List<TournamentRegistration> existingEntries) {
+        List<Team> available = clubTeams.stream().filter(team -> existingEntries.stream()
+                .noneMatch(entry -> entry.getTeamName() != null
+                        && entry.getTeamName().equalsIgnoreCase(team.getTeamName()))).toList();
+        if (available.isEmpty()) { info("All your club teams are already registered for this tournament."); return; }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Register Team - " + tournament.getName());
+        ButtonType registerType = new ButtonType("Register", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(registerType, ButtonType.CANCEL);
+        ComboBox<Team> team = new ComboBox<>();
+        team.getItems().addAll(available); team.setPromptText("Select your club team"); team.setPrefWidth(340);
+        dialog.getDialogPane().setContent(new VBox(9, new Label("Team"), team));
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != registerType) return;
+        if (team.getValue() == null) { error("Select a team to register."); return; }
+
+        TournamentRegistration registration = new TournamentRegistration();
+        registration.setTournamentId(tournament.getName());
+        registration.setTournamentName(tournament.getName());
+        registration.setClubId(clubId());
+        registration.setClubName(clubName());
+        registration.setTeamName(team.getValue().getTeamName());
+        saveAsync(() -> tournamentRegistrations.register(registration), Module.TOURNAMENTS,
+                team.getValue().getTeamName() + " registered for " + tournament.getName());
     }
 
     private void editOperation(String collection, ClubOperation current, Module returnTo) {
@@ -541,24 +688,26 @@ public final class ClubAdminPortalView {
         TextField name = field(current == null ? "" : current.getPlayer());
         TextField username = field(current == null ? "" : current.getUsername());
         TextField email = field(current == null ? "" : current.getEmail());
+        PasswordField password = new PasswordField(); password.setPromptText(current == null ? "Minimum 6 characters" : "Login password cannot be changed here"); password.setPrefWidth(330); password.setDisable(current != null);
         TextField age = field(current == null ? "" : current.getAge());
         TextField gender = field(current == null ? "" : current.getGender());
-        TextField team = field(current == null ? "" : current.getTeam());
+        ComboBox<String> team = teamCombo(current == null ? "" : current.getTeam());
         ComboBox<String> status = combo(List.of("Active", "Inactive", "Pending"), current == null ? "Active" : current.getStatus());
         ComboBox<String> plan = combo(membershipPlans(), current == null ? "1 Month" : current.getMembershipType());
         DatePicker startDate = new DatePicker(parseDate(current == null ? null : current.getMembershipStartDate(), LocalDate.now()));
         TextField fee = field("0");
-        Node[] controls = { name, username, email, age, gender, team, status, plan, startDate, fee };
-        String[] labels = { "Full name", "Username", "Email", "Age / DOB", "Gender", "Team", "Player status",
+        Node[] controls = { name, username, email, password, age, gender, team, status, plan, startDate, fee };
+        String[] labels = { "Full name", "Username", "Email / Login ID", "Password", "Age / DOB", "Gender", "Team", "Player status",
                 "Membership plan", "Membership start", "Membership fee" };
         for (int i = 0; i < labels.length; i++) { grid.add(new Label(labels[i]), 0, i); grid.add(controls[i], 1, i); }
         dialog.getDialogPane().setContent(grid);
         if (dialog.showAndWait().orElse(ButtonType.CANCEL) != save) return null;
         if (name.getText().isBlank() || email.getText().isBlank()) { error("Player name and email are required."); return null; }
+        if (current == null && password.getText().length() < 6) { error("Password must be at least 6 characters."); return null; }
         BigDecimal amount;
         try { amount = new BigDecimal(fee.getText().trim()); } catch (Exception e) { error("Enter a valid membership fee."); return null; }
-        return new PlayerSubscriptionForm(name.getText().trim(), username.getText().trim(), email.getText().trim(),
-                age.getText().trim(), gender.getText().trim(), team.getText().trim(), status.getValue(), plan.getValue(),
+        return new PlayerSubscriptionForm(name.getText().trim(), username.getText().trim(), email.getText().trim(), password.getText(),
+                age.getText().trim(), gender.getText().trim(), teamValue(team), status.getValue(), plan.getValue(),
                 startDate.getValue() == null ? LocalDate.now() : startDate.getValue(), amount);
     }
 
@@ -598,6 +747,16 @@ public final class ClubAdminPortalView {
     private List<String> membershipPlans() { List<String> names=availablePlans.stream().filter(p->!"Inactive".equalsIgnoreCase(p.getStatus())).map(MembershipPlan::getName).toList(); return names.isEmpty()?List.of("1 Month","3 Months","6 Months","Yearly"):names; }
     private int duration(String plan) { return availablePlans.stream().filter(p->p.getName().equalsIgnoreCase(plan)).map(MembershipPlan::getDurationMonths).findFirst().orElseGet(() -> switch(plan==null?"":plan){case "3 Months"->3;case "6 Months"->6;case "Yearly"->12;default->1;}); }
     private String planId(String plan) { return availablePlans.stream().filter(p->p.getName().equalsIgnoreCase(plan)).map(MembershipPlan::getPlanId).findFirst().orElse(""); }
+    private ComboBox<String> teamCombo(String selected) {
+        List<String> names = teams.findForClub(clubId(), clubName()).stream().map(Team::getTeamName)
+                .filter(n -> n != null && !n.isBlank()).distinct().toList();
+        ComboBox<String> combo = new ComboBox<>(); combo.setPrefWidth(330);
+        if (names.isEmpty()) { combo.getItems().add("No teams available"); combo.setValue("No teams available"); combo.setDisable(true); }
+        else { combo.getItems().addAll(names); if (selected != null && names.contains(selected)) combo.setValue(selected); else combo.setPromptText("Select team"); }
+        return combo;
+    }
+    private String teamValue(ComboBox<String> combo) { return combo.getValue() == null || "No teams available".equals(combo.getValue()) ? "" : combo.getValue(); }
+
     private TextField field(String value) { TextField field = new TextField(value == null || "Not set".equals(value) ? "" : value); field.setPrefWidth(330); return field; }
     private ComboBox<String> combo(List<String> values, String selected) { ComboBox<String> combo = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(values)); combo.setValue(values.contains(selected) ? selected : values.get(0)); combo.setPrefWidth(330); return combo; }
     private LocalDate parseDate(String value, LocalDate fallback) { try { return value == null || value.isBlank() ? fallback : LocalDate.parse(value); } catch(Exception e) { return fallback; } }
@@ -671,8 +830,9 @@ public final class ClubAdminPortalView {
     private void info(String text){new Alert(Alert.AlertType.INFORMATION,text,ButtonType.OK).showAndWait();}
     private boolean confirm(String text){return new Alert(Alert.AlertType.CONFIRMATION,text,ButtonType.YES,ButtonType.NO).showAndWait().orElse(ButtonType.NO)==ButtonType.YES;}
 
-    private record PlayerSubscriptionForm(String name,String username,String email,String age,String gender,String team,
+    private record PlayerSubscriptionForm(String name,String username,String email,String password,String age,String gender,String team,
             String status,String plan,LocalDate startDate,BigDecimal fee) { }
+    private record CoachForm(String name,String email,String password,String phone,String specialization,String qualification,String team,String status) { }
     private record DashboardData(List<Playermodel> players,List<Team> teams,List<Coach> coaches,List<ClubOperation> grounds,
             List<Membership> members,BigDecimal revenue,BigDecimal pending,BigDecimal expenses) { }
 }
